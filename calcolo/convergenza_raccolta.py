@@ -127,7 +127,10 @@ def misure(punti, lat0, lon0):
 
 
 def chiedi(lat, lon, quando, burst, vdisc, mock, tentativi=3):
-    """(dataset, punti); ritenta sugli errori di rete."""
+    """(dataset, punti); ritenta sugli errori di rete e del server (5xx, 429),
+    non su quelli della richiesta (gli altri 4xx): il 403 di un blocco o il
+    400 di una data gia' passata non cambiano dopo trenta secondi, e con nove
+    siti i tentativi a vuoto porterebbero il giro oltre il limite di tempo."""
     for k in range(tentativi):
         try:
             if mock:
@@ -139,7 +142,8 @@ def chiedi(lat, lon, quando, burst, vdisc, mock, tentativi=3):
                 punti, info = cv.tawhiri(lat, lon, quando, VSALITA, burst, vdisc)
             return info["dataset"], punti
         except Exception as e:
-            if k == tentativi - 1: raise
+            code = getattr(e, "code", None)
+            if k == tentativi - 1 or (code and 400 <= code < 500 and code != 429): raise
             print(f"  [!] {e}: nuovo tentativo fra {10*(k+1)} s")
             time.sleep(10*(k + 1))
 
@@ -161,6 +165,11 @@ def raccogli(sid, cartella, emissione, mock):
     for lead in range(GIORNI + 1):
         g = oggi + timedelta(days=lead)
         quando = datetime.combine(g, ORA_LANCIO, tz)
+        if quando <= emissione:
+            # il giro delle 21:37 UTC che slitta oltre la mezzanotte UTC: in
+            # Uruguay e' ancora ieri, e il lancio di ieri e' gia' passato
+            print(f"  {g} (lead {lead}): lancio gia' passato, saltato")
+            continue
         try:
             ds, punti = chiedi(lat0, lon0, quando, burst, vdisc, mock)
         except Exception as e:

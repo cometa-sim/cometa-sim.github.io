@@ -409,6 +409,11 @@ except Exception:                                  # Python < 3.9 o tzdata assen
 def _iso_z(dt): return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 def _da_iso(s): return datetime.fromisoformat(s.replace("Z","+00:00"))
 
+class TawhiriHTTPError(RuntimeError):
+    """Errore HTTP di Tawhiri; code e' lo stato (400, 403, 429, 500...)."""
+    def __init__(self,msg,code):
+        super().__init__(msg); self.code=code
+
 def tawhiri(lat,lon,quando,vsalita,quota,vdisc,alt_lancio=None,url=TAWHIRI_URL):
     """Traiettoria prevista da Tawhiri con il profilo standard (salita, scoppio, discesa).
 
@@ -428,10 +433,16 @@ def tawhiri(lat,lon,quando,vsalita,quota,vdisc,alt_lancio=None,url=TAWHIRI_URL):
     try:
         with urllib.request.urlopen(req,timeout=90) as r: d=json.load(r)
     except urllib.error.HTTPError as e:
-        # gli errori di Tawhiri (data fuori previsione, parametri...) arrivano in JSON
-        try: msg=json.load(e).get("error",{}).get("description") or str(e)
-        except Exception: msg=str(e)
-        raise RuntimeError(msg) from None
+        # gli errori di Tawhiri (data fuori previsione, parametri...) arrivano in
+        # JSON; un rifiuto davanti al server (403 di un firewall, 429...) no: in
+        # quel caso il messaggio riporta l'inizio della risposta, che dice perche'
+        try: corpo=e.read().decode("utf-8","replace")
+        except Exception: corpo=""
+        try: msg=json.loads(corpo).get("error",{}).get("description") or str(e)
+        except Exception:
+            breve=" ".join(corpo.split())[:300]
+            msg=f"{e}"+(f" | risposta: {breve}" if breve else "")
+        raise TawhiriHTTPError(msg,e.code) from None
     if "error" in d: raise RuntimeError(d["error"].get("description","errore Tawhiri"))
     return _leggi_tawhiri(d)
 
