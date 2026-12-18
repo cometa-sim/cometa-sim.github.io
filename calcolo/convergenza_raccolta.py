@@ -149,7 +149,8 @@ def chiedi(lat, lon, quando, burst, vdisc, mock, tentativi=3):
 
 
 def raccogli(sid, cartella, emissione, mock):
-    """Gli otto bersagli di un sito; restituisce (righe nuove, errori)."""
+    """Gli otto bersagli di un sito; restituisce (righe nuove, errori, risposte):
+    le risposte comprendono le righe scartate perche' gia' registrate."""
     nome, lat0, lon0, fuso, quota = SITI[sid]
     tz = ZoneInfo(fuso)
     burst, vdisc = parametri_volo(quota)
@@ -161,7 +162,7 @@ def raccogli(sid, cartella, emissione, mock):
     print(f"[{sid}] {nome} {lat0}, {lon0} | salita {VSALITA} m/s | scoppio {burst:.0f} m | "
           f"discesa {vdisc:.2f} m/s | ore {ORA_LANCIO:%H:%M} locali ({fuso})")
     visti = {(r["dataset"], r["bersaglio"]) for r in leggi(percorso)}
-    nuove, errori = [], 0
+    nuove, errori, risposte = [], 0, 0
     for lead in range(GIORNI + 1):
         g = oggi + timedelta(days=lead)
         quando = datetime.combine(g, ORA_LANCIO, tz)
@@ -176,6 +177,7 @@ def raccogli(sid, cartella, emissione, mock):
             errori += 1
             print(f"  {g} (lead {lead}): errore - {e}")
             continue
+        risposte += 1
         chiave = (ds, _iso(quando))
         if chiave in visti:
             print(f"  {g} (lead {lead}): dataset {ds} gia' registrato, scartata")
@@ -195,7 +197,7 @@ def raccogli(sid, cartella, emissione, mock):
             if nuovo_file: w.writeheader()
             w.writerows(nuove)
     print(f"  {len(nuove)} righe nuove, {errori} errori su {GIORNI + 1} chiamate")
-    return len(nuove), errori
+    return len(nuove), errori, risposte
 
 
 def main():
@@ -208,14 +210,15 @@ def main():
 
     emissione = datetime.now(timezone.utc).replace(microsecond=0)
     siti = a.sito or list(SITI)
-    tot_n = tot_e = 0
+    tot_n = tot_e = tot_r = 0
     for sid in siti:
-        n, e = raccogli(sid, a.dir, emissione, a.mock)
-        tot_n += n; tot_e += e
+        n, e, r = raccogli(sid, a.dir, emissione, a.mock)
+        tot_n += n; tot_e += e; tot_r += r
     chiamate = len(siti)*(GIORNI + 1)
     print(f"Totale: {tot_n} righe nuove, {tot_e} errori su {chiamate} chiamate")
-    # fallisce (e il workflow lo segnala) solo se Tawhiri non ha mai risposto
-    return 1 if tot_e == chiamate else 0
+    # fallisce (e il workflow lo segnala) solo se Tawhiri non ha mai risposto;
+    # i lanci gia' passati, saltati senza chiamata, non contano
+    return 1 if tot_e and not tot_r else 0
 
 
 if __name__ == "__main__":
