@@ -70,6 +70,10 @@ sopra:
 - Dati meteorologici ..................... Open-Meteo, CC BY 4.0
 - Previsione del giorno .................. Tawhiri, servizio di SondeHub;
                                            venti del modello GFS della NOAA
+- Venti sopra l'ultimo livello
+  (assets/hwm.js, tabella ricavata da
+  HWM14, Drob et al. 2015, NRL) .......... Apache-2.0 —
+                                           https://github.com/space-physics/hwm14
 - Caratteri Space Grotesk, Inter,
   JetBrains Mono ......................... SIL Open Font License 1.1
 - Stemma della Scuola Italiana di
