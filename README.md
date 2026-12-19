@@ -780,12 +780,15 @@ approvare la propria richiesta di modifica.
   SondeHub ha limitato l'accesso a Tawhiri: le chiamate rispondono 403,
   «Prediction / Tawhiri access is currently limited due to high demand»
   (https://github.com/projecthorus/sondehub-infra/wiki/3rd-party-predictor-access).
-  Il blocco vale anche per la pagina La traiettoria e per la Diretta, che
-  chiamano Tawhiri dal browser. Il workflow `convergenza.yml` è disattivato
-  (Actions → Convergenza delle previsioni → Enable workflow per
-  riattivarlo), e a SondeHub si chiede l'accesso a support@sondehub.org. I
-  dati raccolti restano sul branch `dati`. La curva nella pagina è quella
-  di La Calera, del 18/12 alle 00:59 UTC.
+  Su nostra richiesta (support@sondehub.org) SondeHub ha autorizzato le
+  pagine La traiettoria e Diretta in base al Referer, cioè le richieste dei
+  browser da `cometa-sim.github.io` e `cometa.scuolaitaliana.edu.uy`; un
+  altro dominio va chiesto a loro. Per la raccolta autorizzano lo
+  User-Agent `USER_AGENT` di `calcolo/convergenza_raccolta.py`: quando lo
+  confermano, si riattiva il workflow `convergenza.yml` (Actions →
+  Convergenza delle previsioni → Enable workflow). I dati raccolti restano
+  sul branch `dati`; la curva nella pagina è quella di La Calera, del 18/12
+  alle 00:59 UTC.
 
 - **La data definitiva del lancio**, quando la DINACIA autorizza. Oggi la
   costante `LAUNCH` in `assets/volo.js` vale `2026-10-29T09:39:00-03:00`: è

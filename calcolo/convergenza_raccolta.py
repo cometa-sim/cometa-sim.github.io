@@ -67,6 +67,10 @@ PALLONE = cv.PRESET["2000"]
 PAYLOAD = 1.5                                         # kg
 VSALITA = 5.0                                         # m/s
 ORA_LANCIO = dtime(11, 0)                             # ora locale del sito
+# Il User-Agent delle chiamate a Tawhiri: dal 18/12/2026 SondeHub limita
+# l'accesso al predittore e lascia passare la raccolta riconoscendola da
+# questa stringa. Non cambiarla senza avvisare SondeHub (support@sondehub.org).
+USER_AGENT = "COMETA-convergence/1.0 (+https://github.com/cometa-sim/cometa-sim.github.io)"
 GIORNI = 7                                            # da oggi a oggi+7: otto chiamate per sito
 
 # id: (nome, lat, lon, fuso, quota di scoppio [m] o None = modello del pallone)
@@ -139,7 +143,8 @@ def chiedi(lat, lon, quando, burst, vdisc, mock, tentativi=3):
                 oggi_utc = datetime.now(timezone.utc).date()   # come se ci fosse solo la corsa 00Z
                 info["dataset"] = _iso(datetime.combine(oggi_utc, dtime(0), timezone.utc))
             else:
-                punti, info = cv.tawhiri(lat, lon, quando, VSALITA, burst, vdisc)
+                punti, info = cv.tawhiri(lat, lon, quando, VSALITA, burst, vdisc,
+                                         user_agent=USER_AGENT)
             return info["dataset"], punti
         except Exception as e:
             code = getattr(e, "code", None)
