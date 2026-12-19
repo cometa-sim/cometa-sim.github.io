@@ -821,15 +821,19 @@ function orizzonte(){
 function oltre(iso, hhmm){
   return !!iso && launchAt(iso, hhmm || "11:00").getTime() > orizzonte();
 }
-function anniStorico(){
-  const y1 = new Date().getUTCFullYear() - 1;
+/* Gli ultimi cinque anni in cui la finestra di ±7 giorni attorno a quel
+   giorno e' gia' finita: per febbraio, a dicembre, anche l'anno in corso.
+   Cosi' non si chiede mai l'inverno 2021, che nell'archivio non c'e'. */
+function anniStorico(iso){
+  const y = +today.slice(0, 4), md = iso && iso.slice(5) !== "02-29" ? iso.slice(4) : "-02-28";
+  const y1 = addDays(y + md, 7) < today ? y : y - 1;
   return [y1 - 4, y1];
 }
 function updateFar(){
   if(!elFarHint) return;
   const far = oltre(elDate.value, elTime.value);
   elFarHint.hidden = !far;
-  if(far){ const a = anniStorico(); elFarHint.textContent = t("twFarHint").replace("{a}", a[0]).replace("{b}", a[1]); }
+  if(far){ const a = anniStorico(elDate.value); elFarHint.textContent = t("twFarHint").replace("{a}", a[0]).replace("{b}", a[1]); }
 }
 let storicoP = null;
 function loadStorico(){
@@ -853,7 +857,7 @@ function runClim(pl, iso, hhmm, p){
   const b = readBalloon();
   return loadStorico().then(function(){
     return window.COMETA_STORICO.calcola({
-      lat:pl.lat, lon:pl.lon, iso:iso, hhmm:hhmm, asc:p.asc, desc:p.desc,
+      lat:pl.lat, lon:pl.lon, iso:iso, hhmm:hhmm, asc:p.asc, desc:p.desc, anni:anniStorico(iso),
       burstKm:p.atmo === "hand" ? p.burst : null, V:b.V, diam:b.diam, tz:fusoDi(pl),
       atm:{dayColumn:dayColumn, scoppioA:scoppioA, RHO0:RHO0, densitaISA:densitaISA, inFuso:inFuso},
       prog:function(i, n){ setStatus(t("twClimProg").replace("{i}", i).replace("{n}", n)); }
@@ -1091,7 +1095,7 @@ function info3d(){
     title += " · " + fmtDay(elDate.value) + " · " + t("twClimTitle").replace("{a}", c.anni[0]).replace("{b}", c.anni[1]);
     lines.push(t("twLandMid") + " " + coordLabel(c.centro[0], c.centro[1]) + " · " + t("twClimE90") + " " + ellTxt(c.e90) +
       " · " + t("twDriftMed") + " " + num(mediana(c.voli.map(function(v){ return v.drift; })), 0) + " km");
-    lines.push("Open-Meteo · HWM14 · NRLMSIS 2.1");
+    lines.push("NOAA GFS (Open-Meteo) · HWM14 · NRLMSIS 2.1");
   } else if(x && x.ok){
     title += " · " + fmtTime(x.pts[0].t, true, x.tz) + (x.run ? " · GFS " + fmtTime(x.run, true, x.tz) : "");
     day = isoDay(x.pts[0].t, x.tz);
@@ -1985,7 +1989,8 @@ function exportPng(){
     g.font = 11*u + "px Inter, system-ui, sans-serif"; g.fillStyle = "#7A8A99";
     const cred = [sat ? "Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, GIS User Community" : "© OpenStreetMap contributors"];
     if(ovTiles) cred.push(ov.credit);
-    if(!(x && x.climOnly)) cred.push("Tawhiri (SondeHub)", "NOAA GFS");
+    if(!(x && x.climOnly)) cred.push("Tawhiri (SondeHub)");
+    cred.push("NOAA GFS");
     if(x && x.clim && !x.clim.err) cred.push("HWM14", "NRLMSIS 2.1");
     if(ov || (x && x.clim)) cred.push("Open-Meteo");
     cred.push("cometa.scuolaitaliana.edu.uy");

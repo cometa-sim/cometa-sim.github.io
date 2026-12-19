@@ -571,10 +571,16 @@ fino a un anno avanti, sotto il campo dell'ora compare un avviso, e lo stesso
 pulsante Calcola fa la simulazione con gli anni precedenti, interamente nel
 browser (`assets/storico.js`, caricato solo quando serve):
 
-- per ciascuno degli ultimi cinque anni completi e per ogni giorno da una
-  settimana prima a una settimana dopo la data scelta, alla stessa ora
-  locale, si scaricano da Open-Meteo (Historical Forecast API) vento,
-  temperatura e geopotenziale ai livelli di pressione: 75 voli;
+- per ciascuno degli ultimi cinque anni in cui quei giorni sono già passati
+  (per una data di febbraio, a dicembre, anche l'anno in corso) e per ogni
+  giorno da una settimana prima a una settimana dopo la data scelta, alla
+  stessa ora locale, si scaricano da Open-Meteo (Historical Forecast API,
+  modello `gfs_seamless`: il GFS, come Tawhiri) vento, temperatura e
+  geopotenziale su 17 livelli di pressione, fino a 10 hPa (circa 31 km):
+  75 voli. Il GFS nell'archivio c'è dalla primavera del 2021 (verificato il
+  19/12/2026: 15 gennaio 2021 vuoto, 15 aprile completo); ECMWF IFS non ha
+  i livelli alti. Un anno senza dati si salta, e la pagina dichiara gli anni
+  davvero usati;
 - la quota di scoppio di ogni volo si calcola con l'atmosfera di quel giorno,
   come per le date vicine (sopra l'ultimo livello: NRLMSIS 2.1);
 - il volo si integra a passi di 10 s: salita con il profilo del luogo,

@@ -6,7 +6,8 @@
    degli stessi giorni negli anni passati, come lo studio storico di
    calcolo/cometa_venti.py.
 
-   - Gli anni: gli ultimi ANNI anni completi; i giorni: la data scelta e
+   - Gli anni: gli ultimi ANNI in cui quei giorni sono gia' passati (li
+     sceglie chi chiama, opts.anni); i giorni: la data scelta e
      MEZZA_FINESTRA giorni prima e dopo, alla stessa ora locale.
    - I dati: Open-Meteo, previsioni storiche (lo stesso GFS degli anni
      passati), ora per ora: vento, temperatura e quota geopotenziale sui
@@ -32,9 +33,11 @@
 "use strict";
 
 const ARCHIVIO = "https://historical-forecast-api.open-meteo.com/v1/forecast";
-/* Modello di Open-Meteo: null = la loro scelta migliore per il luogo */
-const MODELLO = null;
-const LIVELLI = [1000,925,850,700,500,400,300,250,200,150,100,70,50,30];
+/* Il GFS, come Tawhiri: nell'archivio di Open-Meteo arriva fino a 10 hPa
+   (circa 31 km) e c'e' dalla primavera del 2021 (verificato il 19/12/2026:
+   15/1/2021 vuoto, 15/4/2021 completo). ECMWF IFS non ha i livelli alti. */
+const MODELLO = "gfs_seamless";
+const LIVELLI = [1000,925,850,700,500,400,300,250,200,150,100,70,50,30,20,15,10];
 const ANNI = 5, MEZZA_FINESTRA = 7;
 const DT = 10;                       /* s */
 const DUE_COLONNE_KM = 8;            /* come cometa_venti.py */
@@ -234,7 +237,7 @@ function ellissi(voli, lat0){
    tipico, n, giorni, errori} o un errore se nessun anno arriva. */
 function calcola(o){
   if(!hwm()) return Promise.reject(new Error("HWM14"));
-  const y1 = new Date().getUTCFullYear() - 1, y0 = y1 - ANNI + 1;
+  const y1 = o.anni ? o.anni[1] : new Date().getUTCFullYear() - 1, y0 = y1 - ANNI + 1;
   const M = +o.iso.slice(5, 7), D = +o.iso.slice(8, 10);
   const anni = [];
   for(let y = y0; y <= y1; y++) anni.push(y);
@@ -296,7 +299,10 @@ function calcola(o){
     const E = ellissi(voli, o.lat);
     let tipico = voli[0], dmin = Infinity;
     voli.forEach(function(r){ const d = distKm(E.lat, E.lon, r.end.lat, r.end.lon); if(d < dmin){ dmin = d; tipico = r; } });
-    return {voli:voli, centro:[E.lat, E.lon], e50:E.e50, e90:E.e90, anni:[y0, y1], tipico:tipico,
+    /* gli anni davvero usati: uno senza dati non va dichiarato */
+    const ys = voli.map(function(r){ return r.year; });
+    return {voli:voli, centro:[E.lat, E.lon], e50:E.e50, e90:E.e90, tipico:tipico,
+            anni:[Math.min.apply(null, ys), Math.max.apply(null, ys)],
             n:voli.length, giorni:2*MEZZA_FINESTRA + 1, errori:errori};
   });
 }
@@ -305,7 +311,5 @@ function dayOfYear(iso){
   return Math.round((d - Date.UTC(d.getUTCFullYear(), 0, 1))/864e5) + 1;
 }
 
-window.COMETA_STORICO = {calcola:calcola, hwmUV:hwmUV, anni:function(){
-  const y1 = new Date().getUTCFullYear() - 1; return [y1 - ANNI + 1, y1];
-}, MEZZA_FINESTRA:MEZZA_FINESTRA, _vento:vento, _vola:vola, _profilo:profilo};
+window.COMETA_STORICO = {calcola:calcola, hwmUV:hwmUV, ANNI:ANNI, MEZZA_FINESTRA:MEZZA_FINESTRA, _vento:vento, _vola:vola, _profilo:profilo};
 })();
