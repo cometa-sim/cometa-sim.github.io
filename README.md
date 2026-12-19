@@ -87,11 +87,11 @@ Norme e autorizzazioni · Domande · Chi siamo.
 ### Dopo ogni modifica: il numero di versione
 
 In `index.html` i file di `assets/`, e la mappa, sono richiamati con un numero in
-coda — oggi `?v=262`:
+coda — oggi `?v=263`:
 
 ```html
-<link rel="stylesheet" href="assets/cometa.css?v=262">
-<script src="assets/i18n.js?v=262"></script>
+<link rel="stylesheet" href="assets/cometa.css?v=263">
+<script src="assets/i18n.js?v=263"></script>
 ```
 
 Lo stesso numero compare anche in punti meno visibili, che vanno alzati
