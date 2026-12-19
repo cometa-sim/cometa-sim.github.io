@@ -414,13 +414,16 @@ class TawhiriHTTPError(RuntimeError):
     def __init__(self,msg,code):
         super().__init__(msg); self.code=code
 
-def tawhiri(lat,lon,quando,vsalita,quota,vdisc,alt_lancio=None,url=TAWHIRI_URL):
+def tawhiri(lat,lon,quando,vsalita,quota,vdisc,alt_lancio=None,url=TAWHIRI_URL,
+            user_agent="COMETA cometa_venti.py"):
     """Traiettoria prevista da Tawhiri con il profilo standard (salita, scoppio, discesa).
 
     quando: datetime con fuso orario. quota: quota di scoppio [m], la decide il
     nostro modello del pallone. vdisc: velocita' di discesa AL LIVELLO DEL MARE
     [m/s]; Tawhiri la fa crescere in quota come 1/sqrt(rho), la stessa legge usata
     in traiettoria(). alt_lancio None: Tawhiri usa la quota del terreno.
+    user_agent: SondeHub riconosce da questo le chiamate autorizzate (vedi
+    convergenza_raccolta.py).
     Restituisce (punti, info), punti = [(t, lat, lon, z, fase)] con lon in [-180,180).
     """
     q={"profile":"standard_profile","launch_latitude":f"{lat:.5f}",
@@ -429,7 +432,7 @@ def tawhiri(lat,lon,quando,vsalita,quota,vdisc,alt_lancio=None,url=TAWHIRI_URL):
        "burst_altitude":f"{quota:.0f}","descent_rate":f"{vdisc:.2f}"}
     if alt_lancio is not None: q["launch_altitude"]=f"{alt_lancio:.0f}"
     req=urllib.request.Request(url+"?"+urllib.parse.urlencode(q),
-                               headers={"User-Agent":"COMETA cometa_venti.py"})
+                               headers={"User-Agent":user_agent})
     try:
         with urllib.request.urlopen(req,timeout=90) as r: d=json.load(r)
     except urllib.error.HTTPError as e:

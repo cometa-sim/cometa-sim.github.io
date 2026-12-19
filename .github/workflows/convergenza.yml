@@ -22,12 +22,11 @@ on:
     # quando in Uruguay e' ancora il giorno prima; non al minuto 0, dove
     # le schedule si accodano di piu'.
     - cron: "37 3 * * *"
-    # Altri tre giri, uno per ciascuna delle altre corse GFS (00, 06, 12,
-    # 18 UTC: 21, 03, 09, 15 in Uruguay), solo per La Calera, il sito del
-    # lancio: la sua curva si misura a passo di 6 h. Con i ritardi delle
-    # schedule due giri possono trovare la stessa corsa: il secondo non
-    # aggiunge righe (deduplica su dataset e bersaglio).
-    - cron: "37 9,15,21 * * *"
+    # Dal 24/10 al 18/12/2026 c'erano altri tre giri al giorno (09:37, 15:37,
+    # 21:37) solo per La Calera, per misurarne la curva a passo di 6 h. Con
+    # la limitazione di SondeHub si e' tornati a un giro al giorno: la curva
+    # di La Calera copre gia' la settimana, e i giri giornalieri continuano
+    # ad aggiungerle campioni.
   workflow_dispatch:
 
 permissions:
@@ -62,12 +61,7 @@ jobs:
           python-version: "3.12"
 
       - name: Otto previsioni per sito
-        run: |
-          if [ "${{ github.event.schedule }}" = "37 9,15,21 * * *" ]; then
-            python3 calcolo/convergenza_raccolta.py --dir ${{ runner.temp }}/dati --sito lacalera
-          else
-            python3 calcolo/convergenza_raccolta.py --dir ${{ runner.temp }}/dati
-          fi
+        run: python3 calcolo/convergenza_raccolta.py --dir ${{ runner.temp }}/dati
 
       - name: Curva per la pagina La traiettoria
         # la legge assets/traiettoria.js (opzione «Errore di previsione»);

@@ -36,16 +36,18 @@ Gli altri servono a capire se la curva si puo' trasferire: stesso pallone
 (salvo mercedes_22km) e partenza alle 11 locali.
 durazno, rivera, rocha   altri punti dell'Uruguay (centro, nord, sud-est)
 comodoro     Patagonia: correnti occidentali forti
+malargue     Mendoza, a ridosso delle Ande, a circa 1400 m: correnti
+             occidentali e terreno alto (dal 19/12/2026)
 cuiaba       Mato Grosso, tropici: venti deboli
 bologna      medie latitudini dell'emisfero nord, in un'altra stagione
 mercedes_22km  come mercedes ma scoppio a 22 km: profilo diverso, per
              verificare la scala con la durata del volo
 lacalera     il sito del lancio: aerodromo La Calera (SUCL) vicino a Minas,
              consigliato dalla DINACIA perche' e' quello con meno traffico
-             aereo. Dal 24/10/2026 si raccoglie a ogni corsa GFS (il
-             workflow gira quattro volte al giorno, `--sito lacalera`), per
-             misurare la curva a passo di 6 h; la pagina usa questa curva
-             appena ha abbastanza campioni.
+             aereo. Dal 24/10 al 18/12/2026 si e' raccolto a ogni corsa
+             GFS (quattro giri al giorno), per misurare la curva a passo di
+             6 h, che ora la pagina usa; da allora un giro al giorno come
+             gli altri siti.
 
 Quota di scoppio e discesa sono FISSE (atmosfera ISA, stesso modello di
 cometa_venti.py), non quelle dell'atmosfera del giorno: cosi' fra una
@@ -67,6 +69,10 @@ PALLONE = cv.PRESET["2000"]
 PAYLOAD = 1.5                                         # kg
 VSALITA = 5.0                                         # m/s
 ORA_LANCIO = dtime(11, 0)                             # ora locale del sito
+# Il User-Agent delle chiamate a Tawhiri: dal 18/12/2026 SondeHub limita
+# l'accesso al predittore e lascia passare la raccolta riconoscendola da
+# questa stringa. Non cambiarla senza avvisare SondeHub (support@sondehub.org).
+USER_AGENT = "COMETA-convergence/1.0 (+https://github.com/cometa-sim/cometa-sim.github.io)"
 GIORNI = 7                                            # da oggi a oggi+7: otto chiamate per sito
 
 # id: (nome, lat, lon, fuso, quota di scoppio [m] o None = modello del pallone)
@@ -76,6 +82,7 @@ SITI = {
     "rivera":        ("Rivera",             -30.905,  -55.551,  "America/Montevideo", None),
     "rocha":         ("Rocha",              -34.483,  -54.333,  "America/Montevideo", None),
     "comodoro":      ("Comodoro Rivadavia", -45.864,  -67.497,  "America/Argentina/Catamarca", None),
+    "malargue":      ("Malargue",           -35.475,  -69.585,  "America/Argentina/Mendoza", None),
     "cuiaba":        ("Cuiaba",             -15.601,  -56.097,  "America/Cuiaba", None),
     "bologna":       ("Bologna",             44.494,   11.343,  "Europe/Rome", None),
     "mercedes_22km": ("Mercedes, scoppio 22 km", -33.2486, -58.0736, "America/Montevideo", 22000.0),
@@ -139,7 +146,8 @@ def chiedi(lat, lon, quando, burst, vdisc, mock, tentativi=3):
                 oggi_utc = datetime.now(timezone.utc).date()   # come se ci fosse solo la corsa 00Z
                 info["dataset"] = _iso(datetime.combine(oggi_utc, dtime(0), timezone.utc))
             else:
-                punti, info = cv.tawhiri(lat, lon, quando, VSALITA, burst, vdisc)
+                punti, info = cv.tawhiri(lat, lon, quando, VSALITA, burst, vdisc,
+                                         user_agent=USER_AGENT)
             return info["dataset"], punti
         except Exception as e:
             code = getattr(e, "code", None)
