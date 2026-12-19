@@ -573,6 +573,7 @@ function flightParams(iso, hhmm){
    ========================================================== */
 let launch = null;            /* {name, lat, lon} */
 let map = null, layer = null, launchMk = null, mapReady = null, mapkit = null;   /* la mappa nasce dopo */
+let anniMk = [], anniZoom = false;   /* le crocette degli anni (drawClim, sistemaAnni) */
 let last = null;          /* ultimo calcolo, per ridisegnare al cambio di lingua */
 let view = null, shown = null;   /* vista 3D (assets/map3d.js): il pulsante 2D/3D; shown = cio' che e' a schermo */
 function c3(){ return view && view.isOn() ? view.ctl() : null; }   /* la mappa 3D, se e' quella a vista */
@@ -1158,7 +1159,7 @@ if("IntersectionObserver" in window){
 
 function draw(r, noFit){
   const L = window.L;
-  layer.clearLayers();
+  layer.clearLayers(); anniMk = [];
   if(!r || !r.ok) return;
   const up = r.pts.filter(function(p){ return p.up; }).map(function(p){ return [p.lat, p.lon]; });
   const down = r.pts.filter(function(p){ return !p.up; }).map(function(p){ return [p.lat, p.lon]; });
@@ -1191,6 +1192,37 @@ function draw(r, noFit){
   }
   if(r.clim && !r.clim.err) drawClim(r.clim, bb);
   if(!noFit){ map.invalidateSize(); map.fitBounds(bb, {padding:[30,30], maxZoom:10}); }
+  sistemaAnni();
+}
+/* Dove mettere l'etichetta dell'anno accanto a ogni crocetta: a destra,
+   a sinistra, sopra o sotto, il primo posto che non copre un'altra
+   etichetta o un'altra crocetta. pts: [x, y] in pixel; w, h: misure
+   dell'etichetta, c: mezzo lato della crocetta. Restituisce per ogni
+   punto lo spigolo in alto a sinistra dell'etichetta, relativo al punto. */
+function postiEtichette(pts, w, h, c){
+  const box = [], g = 3;
+  pts.forEach(function(p){ box.push([p[0] - c, p[1] - c, p[0] + c, p[1] + c]); });
+  const libero = function(b){
+    return box.every(function(q){ return b[2] <= q[0] || b[0] >= q[2] || b[3] <= q[1] || b[1] >= q[3]; });
+  };
+  return pts.map(function(p){
+    const cand = [[c + g, -h/2], [-c - g - w, -h/2], [-w/2, -c - g - h], [-w/2, c + g]];
+    let o = cand[0];
+    for(let i = 0; i < cand.length; i++){
+      const b = [p[0] + cand[i][0], p[1] + cand[i][1], p[0] + cand[i][0] + w, p[1] + cand[i][1] + h];
+      if(libero(b)){ o = cand[i]; break; }
+    }
+    box.push([p[0] + o[0], p[1] + o[1], p[0] + o[0] + w, p[1] + o[1] + h]);
+    return o;
+  });
+}
+function sistemaAnni(){
+  if(!map || !anniMk.length) return;
+  const pts = anniMk.map(function(m){ const q = map.latLngToLayerPoint(m.getLatLng()); return [q.x, q.y]; });
+  postiEtichette(pts, 30, 14, 7).forEach(function(o, i){
+    const e = anniMk[i].getElement(), b = e && e.querySelector("b");
+    if(b){ b.style.left = (7 + o[0]) + "px"; b.style.top = (7 + o[1]) + "px"; }
+  });
 }
 /* Gli anni precedenti: un punto per volo, le ellissi del 50 e del 90 % */
 function drawClim(c, bb){
@@ -1204,6 +1236,15 @@ function drawClim(c, bb){
     L.circleMarker([v.end.lat, v.end.lon], {pane:"twLandZ", radius:3.5, color:"#02060f", weight:1, fillColor:CLIM, fillOpacity:.95,
       bubblingMouseEvents:false}).bindTooltip(fmtDayY(v.iso) + " · " + num(v.drift, 0) + " km").addTo(layer);
     bb.extend([v.end.lat, v.end.lon]);
+  });
+  /* i centri dei singoli anni: una crocetta con l'anno */
+  anniMk = [];
+  if(!anniZoom){ anniZoom = true; map.on("zoomend", sistemaAnni); }
+  if(c.stat) c.stat.anni.forEach(function(a){
+    anniMk.push(L.marker([a.lat, a.lon], {pane:"twLandZ", interactive:false, keyboard:false,
+      icon:L.divIcon({className:"tw-clim-yr", iconSize:[14,14], iconAnchor:[7,7],
+        html:'<svg viewBox="0 0 14 14" width="14" height="14"><path d="M2 2L12 12M12 2L2 12" stroke="#02060f" stroke-width="4.5" stroke-linecap="round"/>' +
+             '<path d="M2 2L12 12M12 2L2 12" stroke="' + CLIM + '" stroke-width="2" stroke-linecap="round"/></svg><b>' + a.y + '</b>'})}).addTo(layer));
   });
 }
 /* «12 gen 2023»: il giorno di un volo degli anni precedenti */
@@ -1408,7 +1449,7 @@ function bandGeom(ok, N){
 }
 function drawBand(x, noFit){
   const L = window.L, ok = x.list.filter(function(r){ return r.ok; });
-  layer.clearLayers();
+  layer.clearLayers(); anniMk = [];
   if(ok.length < 2){ if(ok.length) draw(ok[0], noFit); return; }
   const g = bandGeom(ok);
   const bb = L.latLngBounds([[x.from.lat, x.from.lon]]);
@@ -1540,26 +1581,29 @@ function mediana(v){
   const a = v.slice().sort(function(x, y){ return x - y; }), n = a.length;
   return n % 2 ? a[(n - 1)/2] : (a[n/2 - 1] + a[n/2])/2;
 }
-/* Rotta media: media dei versori, non dei gradi (350° e 10° fanno 0°, non 180°) */
-function rottaMedia(v){
-  let x = 0, y = 0;
-  v.forEach(function(b){ x += Math.sin(b*RAD); y += Math.cos(b*RAD); });
-  return (Math.atan2(x, y)/RAD + 360) % 360;
-}
 /* La tessera oltre la previsione: la statistica, poi il volo tipico */
 function renderClimCard(r, card){
-  const c = r.clim, V = c.voli;
+  const c = r.clim, V = c.voli, S = c.stat;
   const dl = el("dl");
+  /* quanti restano in Uruguay: solo per le partenze dall'Uruguay (vedi stato) */
+  const st = V.map(function(v){ return stato(v.end.lat, v.end.lon, r.from); });
+  const uru = st[0] === null ? null : st.filter(function(x){ return x !== "fuori"; }).length,
+        escl = st.filter(function(x){ return x === "escl"; }).length;
   [[t("twClimN"),    t("twClimNV").replace("{n}", c.n).replace("{a}", c.anni[0]).replace("{b}", c.anni[1])],
    [t("twLandMid"),  coordLabel(c.centro[0], c.centro[1])],
+   S.sigma !== null ? [t("twClimSig"), "± " + num(S.sigma, 0) + " km"] : null,
+   S.maxC !== null ? [t("twClimYrs"), t("twClimYrsV").replace("{d}", num(S.maxC, 0))] : null,
+   S.fraz !== null ? [t("twClimFraz"), t("twClimFrazV").replace("{p}", num(100*S.fraz, 0))] : null,
    [t("twClimE50"),  ellTxt(c.e50)],
    [t("twClimE90"),  ellTxt(c.e90)],
-   [t("twDriftMed"), num(mediana(V.map(function(v){ return v.drift; })), 0) + " km"],
-   [t("twBear"),     num(rottaMedia(V.map(function(v){ return v.bear; })), 0) + "°"],
+   [t("twDrift90"),  num(S.driftMed, 0) + " · " + num(S.drift90, 0) + " km"],
+   [t("twBear"),     num(S.rotta, 0) + "° ± " + num(S.rottaSd, 0) + "°"],
+   uru !== null ? [t("twClimUru"), t("twClimUruV").replace("{k}", uru).replace("{n}", c.n).replace("{p}", num(100*uru/c.n, 0)) +
+     (escl ? t("twClimEscl").replace("{e}", escl) : "")] : null,
    [t("twDur"),      rng(V.map(function(v){ return v.dur; }), 0, " min")],
    [t("twBurstC"),   rng(V.map(function(v){ return v.burst.alt/1000; }), 1, " km")],
    [t("twClimTip"),  fmtDayY(c.tipico.iso)]
-  ].forEach(function(row){ dl.appendChild(el("dt", null, row[0])); dl.appendChild(el("dd", null, row[1])); });
+  ].filter(Boolean).forEach(function(row){ dl.appendChild(el("dt", null, row[0])); dl.appendChild(el("dd", null, row[1])); });
   card.appendChild(dl);
   card.appendChild(el("p", "tw-hint tw-card-note", t("twCardClim")));
   const a = el("a", null, t("twMapsMid") + " →");
@@ -1951,6 +1995,19 @@ function exportPng(){
           g.globalAlpha = .9; g.lineWidth = 2*u; g.strokeStyle = LIGHT.clim; g.stroke(); g.globalAlpha = 1;
         });
         r.clim.voli.forEach(function(v){ dot(v.end.lat, v.end.lon, 3.5, LIGHT.clim, "#FFFFFF", 1); });
+        if(r.clim.stat){
+          const A = r.clim.stat.anni, pp = A.map(function(a){ return P(a.lat, a.lon); }), q = 5*u;
+          g.font = "600 " + (11*u) + "px 'JetBrains Mono', monospace"; g.textBaseline = "top";
+          const lw = g.measureText("2026").width, off = postiEtichette(pp, lw, 12*u, q + u);
+          pp.forEach(function(p){
+            g.beginPath(); g.moveTo(p[0] - q, p[1] - q); g.lineTo(p[0] + q, p[1] + q); g.moveTo(p[0] + q, p[1] - q); g.lineTo(p[0] - q, p[1] + q);
+            g.lineWidth = 4.5*u; g.strokeStyle = "#FFFFFF"; g.stroke(); g.lineWidth = 2*u; g.strokeStyle = LIGHT.ink; g.stroke();
+          });
+          A.forEach(function(a, i){
+            const x = pp[i][0] + off[i][0], y = pp[i][1] + off[i][1] + u;
+            g.lineWidth = 3*u; g.strokeStyle = "#FFFFFF"; g.strokeText(a.y, x, y); g.fillStyle = LIGHT.ink; g.fillText(a.y, x, y);
+          });
+        }
       }
       dot(r.burst.lat, r.burst.lon, 5, "#FFFFFF", LIGHT.track, 2);
       dot(r.end.lat, r.end.lon, 8, LIGHT.land, LIGHT.ink, 2);
