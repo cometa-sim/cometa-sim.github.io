@@ -486,11 +486,14 @@ riserva in `index.html` e `simulazione-diretta.html`).
 
 Dal 24 ottobre 2026 c'è anche **La Calera** (SUCL), l'aerodromo vicino a
 Minas da cui si lancerà: lo consiglia la DINACIA perché è il punto con meno
-traffico aereo, quindi è anche quello che si userà di più in Uruguay. Per
-questo sito il workflow gira **quattro volte al giorno** (03:37, 09:37,
-15:37 e 21:37 UTC; gli altri siti solo alle 03:37), una per ciascuna corsa
+traffico aereo, quindi è anche quello che si userà di più in Uruguay. Dal
+24 ottobre al 18 dicembre 2026 per questo sito il workflow girava **quattro
+volte al giorno** (03:37, 09:37, 15:37 e 21:37 UTC), una per ciascuna corsa
 GFS — 00, 06, 12 e 18 UTC, cioè 21, 03, 09 e 15 in Uruguay, disponibili in
-Tawhiri qualche ora dopo — e l'analisi raggruppa l'anticipo a passo di 6 h
+Tawhiri qualche ora dopo. Con la limitazione di SondeHub (vedi «Da
+completare») si è tornati a un giro al giorno per tutti i siti: la curva
+copre già la settimana, e i giri giornalieri continuano ad aggiungerle
+campioni. L'analisi raggruppa l'anticipo a passo di 6 h
 (`--passo 6`): la curva si misura corsa per corsa invece che interpolata
 fra un giorno e l'altro. Il riferimento di ogni bersaglio è la corsa più
 recente prima del lancio. Il punto (−34,2919, −55,3531) è quello di lancio
@@ -784,8 +787,9 @@ approvare la propria richiesta di modifica.
   pagine La traiettoria e Diretta in base al Referer, cioè le richieste dei
   browser da `cometa-sim.github.io` e `cometa.scuolaitaliana.edu.uy`; un
   altro dominio va chiesto a loro. Per la raccolta autorizzano lo
-  User-Agent `USER_AGENT` di `calcolo/convergenza_raccolta.py`: quando lo
-  confermano, si riattiva il workflow `convergenza.yml` (Actions →
+  User-Agent `USER_AGENT` di `calcolo/convergenza_raccolta.py`, e la
+  raccolta torna a un giro al giorno per i nove siti (72 chiamate). Quando
+  lo confermano, si riattiva il workflow `convergenza.yml` (Actions →
   Convergenza delle previsioni → Enable workflow). I dati raccolti restano
   sul branch `dati`; la curva nella pagina è quella di La Calera, del 18/12
   alle 00:59 UTC.

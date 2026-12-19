@@ -42,10 +42,10 @@ mercedes_22km  come mercedes ma scoppio a 22 km: profilo diverso, per
              verificare la scala con la durata del volo
 lacalera     il sito del lancio: aerodromo La Calera (SUCL) vicino a Minas,
              consigliato dalla DINACIA perche' e' quello con meno traffico
-             aereo. Dal 24/10/2026 si raccoglie a ogni corsa GFS (il
-             workflow gira quattro volte al giorno, `--sito lacalera`), per
-             misurare la curva a passo di 6 h; la pagina usa questa curva
-             appena ha abbastanza campioni.
+             aereo. Dal 24/10 al 18/12/2026 si e' raccolto a ogni corsa
+             GFS (quattro giri al giorno), per misurare la curva a passo di
+             6 h, che ora la pagina usa; da allora un giro al giorno come
+             gli altri siti.
 
 Quota di scoppio e discesa sono FISSE (atmosfera ISA, stesso modello di
 cometa_venti.py), non quelle dell'atmosfera del giorno: cosi' fra una
