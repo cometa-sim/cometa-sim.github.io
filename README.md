@@ -461,7 +461,8 @@ Dal 12 ottobre 2026 lo stesso volo si chiede anche per altri siti, per
 capire se la curva si può trasferire: Durazno, Rivera e Rocha in Uruguay,
 Comodoro Rivadavia (Patagonia, correnti forti), Cuiabá (tropici, venti
 deboli), Bologna (emisfero nord, altra stagione), e Mercedes con scoppio a
-22 km (profilo diverso). Partenza alle 11 locali; un CSV per sito,
+22 km (profilo diverso); dal 19 dicembre 2026 anche Malargüe (Mendoza, a
+ridosso delle Ande, a circa 1400 m). Partenza alle 11 locali; un CSV per sito,
 `convergenza_<sito>.csv`. Ogni riga registra anche durata del volo,
 lunghezza del percorso e deriva: l'analisi ne ricava l'errore di vento
 efficace e/T e l'errore relativo e/L, e con più file li confronta fra i
@@ -788,7 +789,7 @@ approvare la propria richiesta di modifica.
   browser da `cometa-sim.github.io` e `cometa.scuolaitaliana.edu.uy`; un
   altro dominio va chiesto a loro. Per la raccolta autorizzano lo
   User-Agent `USER_AGENT` di `calcolo/convergenza_raccolta.py`, e la
-  raccolta torna a un giro al giorno per i nove siti (72 chiamate). Quando
+  raccolta torna a un giro al giorno per tutti i siti. Quando
   lo confermano, si riattiva il workflow `convergenza.yml` (Actions →
   Convergenza delle previsioni → Enable workflow). I dati raccolti restano
   sul branch `dati`; la curva nella pagina è quella di La Calera, del 18/12

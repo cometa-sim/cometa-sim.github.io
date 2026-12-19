@@ -36,6 +36,8 @@ Gli altri servono a capire se la curva si puo' trasferire: stesso pallone
 (salvo mercedes_22km) e partenza alle 11 locali.
 durazno, rivera, rocha   altri punti dell'Uruguay (centro, nord, sud-est)
 comodoro     Patagonia: correnti occidentali forti
+malargue     Mendoza, a ridosso delle Ande, a circa 1400 m: correnti
+             occidentali e terreno alto (dal 19/12/2026)
 cuiaba       Mato Grosso, tropici: venti deboli
 bologna      medie latitudini dell'emisfero nord, in un'altra stagione
 mercedes_22km  come mercedes ma scoppio a 22 km: profilo diverso, per
@@ -80,6 +82,7 @@ SITI = {
     "rivera":        ("Rivera",             -30.905,  -55.551,  "America/Montevideo", None),
     "rocha":         ("Rocha",              -34.483,  -54.333,  "America/Montevideo", None),
     "comodoro":      ("Comodoro Rivadavia", -45.864,  -67.497,  "America/Argentina/Catamarca", None),
+    "malargue":      ("Malargue",           -35.475,  -69.585,  "America/Argentina/Mendoza", None),
     "cuiaba":        ("Cuiaba",             -15.601,  -56.097,  "America/Cuiaba", None),
     "bologna":       ("Bologna",             44.494,   11.343,  "Europe/Rome", None),
     "mercedes_22km": ("Mercedes, scoppio 22 km", -33.2486, -58.0736, "America/Montevideo", 22000.0),
