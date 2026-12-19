@@ -87,11 +87,11 @@ Norme e autorizzazioni · Domande · Chi siamo.
 ### Dopo ogni modifica: il numero di versione
 
 In `index.html` i file di `assets/`, e la mappa, sono richiamati con un numero in
-coda — oggi `?v=262`:
+coda — oggi `?v=263`:
 
 ```html
-<link rel="stylesheet" href="assets/cometa.css?v=262">
-<script src="assets/i18n.js?v=262"></script>
+<link rel="stylesheet" href="assets/cometa.css?v=263">
+<script src="assets/i18n.js?v=263"></script>
 ```
 
 Lo stesso numero compare anche in punti meno visibili, che vanno alzati
@@ -592,7 +592,23 @@ browser (`assets/storico.js`, caricato solo quando serve):
 
 Il risultato è la nuvola degli atterraggi, le ellissi del 50 e del 90 %
 (dalla covarianza, k = √(−2 ln(1−p))) e il «volo tipico», quello atterrato
-più vicino al centro, che si disegna come una traiettoria normale. Il
+più vicino al centro, che si disegna come una traiettoria normale.
+La scheda aggiunge alcune misure di quanto è solida la statistica
+(`statistiche` in `assets/storico.js`):
+
+- i centri dei singoli anni (crocette sulla mappa) e la loro distanza
+  massima dal centro;
+- l'incertezza sul centro: lo scarto quadratico dei centri annuali diviso
+  per √(numero di anni). I 15 giorni di uno stesso anno non sono
+  indipendenti, perché il tempo dura più giorni; gli anni sì;
+- la variabilità fra gli anni, SS_fra/SS_tot come nell'analisi della
+  varianza. Senza differenze vere fra gli anni e con giorni indipendenti
+  varrebbe circa (anni−1)/(voli−1), cioè 5 %; i giorni correlati la
+  alzano un po';
+- la distanza mediana e il 90° percentile, la rotta media con la sua
+  dispersione circolare √(−2 ln R);
+- per le partenze dall'Uruguay, quanti atterraggi restano nel paese (e
+  quanti nell'area di esclusione, se è attiva). Il
 controllo «Statistica degli anni precedenti» nelle impostazioni avanzate
 aggiunge la stessa nuvola anche alle date dentro la previsione, in verde.
 

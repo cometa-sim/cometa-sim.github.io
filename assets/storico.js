@@ -229,6 +229,57 @@ function ellissi(voli, lat0){
   return {lat:mLat, lon:mLon, e50:ell(0.5), e90:ell(0.9)};
 }
 
+/* Quanto e' solida la statistica.
+   - I centri dei singoli anni e la loro distanza massima dal centro.
+   - L'incertezza sul centro: i giorni di uno stesso anno non sono
+     indipendenti (il tempo dura piu' giorni), gli anni si'; quindi
+     lo scarto quadratico dei centri annuali diviso per sqrt(anni).
+   - La quota della varianza fra gli anni: SS_fra/SS_tot, come
+     nell'analisi della varianza (fra 0 e 1).
+   - La distanza mediana e il 90° percentile; la rotta media e la sua
+     dispersione circolare, sqrt(-2 ln R) con R la lunghezza del
+     versore medio. */
+function percentile(v, p){
+  const a = v.slice().sort(function(x, y){ return x - y; }), f = (a.length - 1)*p, i = Math.floor(f);
+  return i + 1 < a.length ? a[i] + (f - i)*(a[i + 1] - a[i]) : a[i];
+}
+function statistiche(voli, mLat, mLon){
+  const kx = 111.32*Math.cos(mLat*RAD), ky = 110.57;
+  const xy = function(r){ return [(r.end.lon - mLon)*kx, (r.end.lat - mLat)*ky]; };
+  const per = {};
+  voli.forEach(function(r){ (per[r.year] = per[r.year] || []).push(r); });
+  const anni = Object.keys(per).sort().map(function(y){
+    const g = per[y], n = g.length;
+    const lat = g.reduce(function(a, r){ return a + r.end.lat; }, 0)/n;
+    const lon = g.reduce(function(a, r){ return a + r.end.lon; }, 0)/n;
+    return {y:+y, n:n, lat:lat, lon:lon, d:distKm(mLat, mLon, lat, lon)};
+  });
+  let ssTot = 0, ssFra = 0;
+  voli.forEach(function(r){ const p = xy(r); ssTot += p[0]*p[0] + p[1]*p[1]; });
+  anni.forEach(function(c){
+    const x = (c.lon - mLon)*kx, y = (c.lat - mLat)*ky;
+    ssFra += c.n*(x*x + y*y);
+  });
+  const k = anni.length;
+  let sig = null;
+  if(k > 1){
+    const cx = anni.reduce(function(a, c){ return a + (c.lon - mLon)*kx; }, 0)/k;
+    const cy = anni.reduce(function(a, c){ return a + (c.lat - mLat)*ky; }, 0)/k;
+    const s2 = anni.reduce(function(a, c){
+      const x = (c.lon - mLon)*kx - cx, y = (c.lat - mLat)*ky - cy; return a + x*x + y*y;
+    }, 0)/(k - 1);
+    sig = Math.sqrt(s2/k);
+  }
+  let sx = 0, sy = 0;
+  voli.forEach(function(r){ sx += Math.sin(r.bear*RAD); sy += Math.cos(r.bear*RAD); });
+  const R = Math.min(1, Math.hypot(sx, sy)/voli.length);
+  const drift = voli.map(function(r){ return r.drift; });
+  return {anni:anni, maxC:k > 1 ? Math.max.apply(null, anni.map(function(c){ return c.d; })) : null,
+          sigma:sig, fraz:k > 1 && ssTot > 0 ? ssFra/ssTot : null,
+          driftMed:percentile(drift, .5), drift90:percentile(drift, .9),
+          rotta:(Math.atan2(sx, sy)/RAD + 360) % 360, rottaSd:R > 0 ? Math.sqrt(-2*Math.log(R))/RAD : 180};
+}
+
 /* ---------- Il calcolo ----------
    o: {lat, lon, iso, hhmm, asc (m/s), desc (al suolo, m/s), burstKm (a mano)
        o null, V (m3 a 15 °C), diam (m), tz, atm: {dayColumn, scoppioA,
@@ -303,6 +354,7 @@ function calcola(o){
     const ys = voli.map(function(r){ return r.year; });
     return {voli:voli, centro:[E.lat, E.lon], e50:E.e50, e90:E.e90, tipico:tipico,
             anni:[Math.min.apply(null, ys), Math.max.apply(null, ys)],
+            stat:statistiche(voli, E.lat, E.lon),
             n:voli.length, giorni:2*MEZZA_FINESTRA + 1, errori:errori};
   });
 }
@@ -311,5 +363,5 @@ function dayOfYear(iso){
   return Math.round((d - Date.UTC(d.getUTCFullYear(), 0, 1))/864e5) + 1;
 }
 
-window.COMETA_STORICO = {calcola:calcola, hwmUV:hwmUV, ANNI:ANNI, MEZZA_FINESTRA:MEZZA_FINESTRA, _vento:vento, _vola:vola, _profilo:profilo};
+window.COMETA_STORICO = {calcola:calcola, hwmUV:hwmUV, _statistiche:statistiche, ANNI:ANNI, MEZZA_FINESTRA:MEZZA_FINESTRA, _vento:vento, _vola:vola, _profilo:profilo};
 })();
