@@ -44,6 +44,13 @@ const TZ_OFF = "-03:00";            /* l'Uruguay non ha ora legale dal 2015 */
    giorno puo' non essere coperto per intero: nelle ore oltre la fine della
    corsa Tawhiri risponde con un errore, e lo si mostra (twErr). */
 const GIORNI_MAX = 8;
+/* Oltre la previsione la data si puo' scegliere fino a un anno: si usa la
+   statistica degli anni precedenti (assets/storico.js, caricato solo allora
+   insieme ad assets/hwm.js). */
+const GIORNI_STORICO = 366;
+const STORICO_JS = ["assets/hwm.js?v=262", "assets/storico.js?v=262"];
+const CLIM = "#7CE38B";             /* gli atterraggi degli anni precedenti */
+let curvaDati = null;               /* la curva di convergenza, quando e' arrivata (loadCurva) */
 /* oggi e l'ultimo giorno della previsione (isoDay e addDays, piu' sotto,
    valgono gia' qui: sono dichiarazioni di funzione) */
 const today = isoDay(new Date());
@@ -123,7 +130,7 @@ const elWhere = $("#twWhere"), elSugg = $("#twSugg"), elGeo = $("#twGeo"),
       elWeekBtn = $("#twWeekBtn"), elWeekBox = $("#twWeekBox"), elWeekBody = $("#twWeekBody"),
       elToDay = $("#twToDay"), elToTime = $("#twToTime"), elEvery = $("#twEvery"), elLegend = $("#twLegendTxt"),
       elErrOn = $("#twErrOn"), elErrSig = $("#twErrSig"), elErrAsc = $("#twErrAsc"), elErrDesc = $("#twErrDesc"),
-      elFcOn = $("#twFcOn"),
+      elFcOn = $("#twFcOn"), elClimOn = $("#twClimOn"), elFarHint = $("#twFarHint"),
       elMultiBar = $("#twMultiBar"), elMultiInfo = $("#twMultiInfo"), elMultiOff = $("#twMultiOff");
 
 /* ---------- Testi: seguono la lingua scelta nel sito ---------- */
@@ -485,7 +492,8 @@ function renderBalloon(){
   const hand = " · " + t("twHand");
   const bd = burstFor(b, elDate.value, elTime.value || "11:00");
   set("#twCBurst", elBurst.value !== "" && mb > 0 ? num(mb, 1) + " km" + hand : num(bd.m/1000, 1) + " km");
-  set("#twCBurstSrc", elBurst.value !== "" && mb > 0 ? "" : t(!bd.day ? "twAtmoStd" : bd.isa ? "twAtmoDayIsa" : "twAtmoDay"));
+  set("#twCBurstSrc", elBurst.value !== "" && mb > 0 ? "" :
+    t(!bd.day ? (oltre(elDate.value, elTime.value) ? "twAtmoFar" : "twAtmoStd") : bd.isa ? "twAtmoDayIsa" : "twAtmoDay"));
   set("#twCDesc", elDesc.value !== "" && md > 0 ? num(md, 1) + " m/s" + hand : num(b.desc, 1) + " m/s");
   set("#twCDescSrc", elDesc.value !== "" && md > 0 ? "" : t("twDescSrc"));
   elBurst.placeholder = (bd.m/1000).toFixed(1); elDesc.placeholder = b.desc.toFixed(1);
@@ -499,10 +507,19 @@ function renderBalloon(){
 function fcWarn(r){
   const old = elWarn.querySelector(".tw-fc");
   if(old) old.remove();
-  if(!elFcOn || !elFcOn.checked) return;
+  if(!elFcOn || !elFcOn.checked || (r && r.climOnly)) return;
   const zero = !!(r && r.fc && r.fc.zero);      /* solo dopo il calcolo: serve la corsa vera */
   const na = r && r.fc && r.fc.na;
   if(zero || na) elWarn.appendChild(el("li", "tw-fc", t(zero ? "twFcZero" : "twFcNa")));
+}
+/* Avviso della statistica degli anni precedenti, dopo il calcolo */
+function climWarn(r){
+  const old = elWarn.querySelector(".tw-clim");
+  if(old) old.remove();
+  const c = r && r.clim;
+  if(!c) return;
+  elWarn.appendChild(el("li", "tw-clim", c.err ? t("twClimErr").replace("{msg}", c.err) :
+    t("twClimWarn").replace("{a}", c.anni[0]).replace("{b}", c.anni[1]).replace("{g}", (c.giorni - 1)/2).replace("{n}", c.n)));
 }
 /* Da qui in poi serve il modulo (vedi MODULO): senza, solo il volo vero.
    Le costanti e le funzioni del calcolo stanno tutte qui sopra. */
@@ -657,6 +674,7 @@ function loadWeather(pl){
   const hh = Math.min(23, Math.round(parseInt(hhmm.slice(0, 2), 10) + parseInt(hhmm.slice(3, 5), 10)/60));
   const key = iso + "T" + String(hh).padStart(2, "0") + ":00";
   const seq = ++weatherSeq;
+  if(iso > addDays(today, 15)){ el.hidden = true; return; }      /* la previsione di Open-Meteo arriva a 16 giorni */
   const q = new URLSearchParams({
     latitude: pl.lat.toFixed(4), longitude: pl.lon.toFixed(4),
     hourly: "temperature_2m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability",
@@ -789,7 +807,73 @@ function addDays(iso, n){
   d.setUTCDate(d.getUTCDate() + n);
   return isoDay(d);
 }
-elDate.min = today; elDate.max = lastDay;
+/* ---------- Oltre la previsione ----------
+   Il GFS arriva a 192 h dalla sua corsa. L'ultima corsa disponibile in
+   Tawhiri e' la piu' recente uscita da piu' del ritardo misurato
+   (ritardo_gfs_h nella curva di convergenza, se e' gia' arrivata; il
+   massimo, per non promettere una corsa che forse non c'e' ancora).
+   Oltre quell'istante la traiettoria si simula con gli anni precedenti. */
+function orizzonte(){
+  const rit = curvaDati && curvaDati.ritardo_gfs_h ? curvaDati.ritardo_gfs_h[1] : 4.7;
+  const passo = GFS_PASSO_H*36e5;
+  return Math.floor((Date.now() - rit*36e5)/passo)*passo + 192*36e5;
+}
+function oltre(iso, hhmm){
+  return !!iso && launchAt(iso, hhmm || "11:00").getTime() > orizzonte();
+}
+/* Gli ultimi cinque anni in cui la finestra di ±7 giorni attorno a quel
+   giorno e' gia' finita: per febbraio, a dicembre, anche l'anno in corso.
+   Cosi' non si chiede mai l'inverno 2021, che nell'archivio non c'e'. */
+function anniStorico(iso){
+  const y = +today.slice(0, 4), md = iso && iso.slice(5) !== "02-29" ? iso.slice(4) : "-02-28";
+  const y1 = addDays(y + md, 7) < today ? y : y - 1;
+  return [y1 - 4, y1];
+}
+function updateFar(){
+  if(!elFarHint) return;
+  const far = oltre(elDate.value, elTime.value);
+  elFarHint.hidden = !far;
+  if(far){ const a = anniStorico(elDate.value); elFarHint.textContent = t("twFarHint").replace("{a}", a[0]).replace("{b}", a[1]); }
+}
+let storicoP = null;
+function loadStorico(){
+  if(window.COMETA_STORICO && window.COMETA_HWM) return Promise.resolve();
+  if(storicoP) return storicoP;
+  const one = function(src){
+    return new Promise(function(ok, ko){
+      const s = document.createElement("script");
+      s.src = src; s.onload = ok; s.onerror = function(){ ko(new Error(src)); };
+      document.head.appendChild(s);
+    });
+  };
+  storicoP = one(STORICO_JS[0]).then(function(){ return one(STORICO_JS[1]); })
+    .catch(function(e){ storicoP = null; throw e; });
+  return storicoP;
+}
+/* La statistica degli anni precedenti per una partenza: stesso pallone,
+   stessa salita e discesa; la quota di scoppio e' quella di ogni giorno
+   simulato (con la sua atmosfera), salvo quella scritta a mano. */
+function runClim(pl, iso, hhmm, p){
+  const b = readBalloon();
+  return loadStorico().then(function(){
+    return window.COMETA_STORICO.calcola({
+      lat:pl.lat, lon:pl.lon, iso:iso, hhmm:hhmm, asc:p.asc, desc:p.desc, anni:anniStorico(iso),
+      burstKm:p.atmo === "hand" ? p.burst : null, V:b.V, diam:b.diam, tz:fusoDi(pl),
+      atm:{dayColumn:dayColumn, scoppioA:scoppioA, RHO0:RHO0, densitaISA:densitaISA, inFuso:inFuso},
+      prog:function(i, n){ setStatus(t("twClimProg").replace("{i}", i).replace("{n}", n)); }
+    });
+  });
+}
+/* Il risultato da mostrare oltre la previsione: il volo piu' vicino al
+   centro, come se fosse quello previsto, con la statistica accanto */
+function climResult(pl, c){
+  const v = c.tipico;
+  return {ok:true, from:pl, pts:v.pts, burst:v.burst, end:v.end, ground:v.ground, run:null,
+    drift:v.drift, bear:v.bear, dur:v.dur, tBurst:v.tBurst, burstDist:v.burstDist,
+    stato:stato(v.end.lat, v.end.lon, pl), tz:fusoDi(pl), atmo:"clim", clim:c, climOnly:true};
+}
+[elDate, elTime].forEach(function(e){ e.addEventListener("input", updateFar); e.addEventListener("change", updateFar); });
+elDate.min = today; elDate.max = addDays(today, GIORNI_STORICO);
 if(elToDay){ elToDay.min = today; elToDay.max = lastDay; }
 (function defaults(){
   const L = window.COMETA_LAUNCH;
@@ -904,13 +988,13 @@ function loadLeaflet(){
      parallelo con leaflet.js. */
   const mapkit = window.COMETA_MAPKIT ? Promise.resolve() : new Promise(function(ok, ko){
     const s = document.createElement("script");
-    s.src = "assets/mapkit.js?v=261";  // niente cache-bust qui finora: una correzione poteva restare invisibile a chi l'aveva gia' caricato
+    s.src = "assets/mapkit.js?v=262";  // niente cache-bust qui finora: una correzione poteva restare invisibile a chi l'aveva gia' caricato
     s.onload = ok; s.onerror = ko;
     document.head.appendChild(s);
   });
   const map3d = window.COMETA_MAP3D ? Promise.resolve() : new Promise(function(ok){
     const s = document.createElement("script");
-    s.src = "assets/map3d.js?v=261";
+    s.src = "assets/map3d.js?v=262";
     s.onload = ok; s.onerror = ok;       /* senza, resta il 2D e basta */
     document.head.appendChild(s);
   });
@@ -1006,6 +1090,12 @@ function info3d(){
   if(x && x.band){
     const ok = x.list.filter(function(r){ return r.ok; });
     title += " · " + t("twNFlights").toLowerCase() + " " + ok.length;
+  } else if(x && x.ok && x.climOnly){
+    const c = x.clim;
+    title += " · " + fmtDay(elDate.value) + " · " + t("twClimTitle").replace("{a}", c.anni[0]).replace("{b}", c.anni[1]);
+    lines.push(t("twLandMid") + " " + coordLabel(c.centro[0], c.centro[1]) + " · " + t("twClimE90") + " " + ellTxt(c.e90) +
+      " · " + t("twDriftMed") + " " + num(mediana(c.voli.map(function(v){ return v.drift; })), 0) + " km");
+    lines.push("NOAA GFS (Open-Meteo) · HWM14 · NRLMSIS 2.1");
   } else if(x && x.ok){
     title += " · " + fmtTime(x.pts[0].t, true, x.tz) + (x.run ? " · GFS " + fmtTime(x.run, true, x.tz) : "");
     day = isoDay(x.pts[0].t, x.tz);
@@ -1044,6 +1134,10 @@ function scene3d(x){
     const g = x.spread, VI = "#A98CFF";
     if(g.poly) sc.fills.push({ring:g.poly.map(ll), color:VI, opacity:.35});
     else sc.lines.push({coords:g.line.map(ll), color:VI, width:6});
+  }
+  if(x.clim && !x.clim.err){
+    sc.fills.push({ring:x.clim.e90.poly.map(ll), color:CLIM, opacity:.15});
+    sc.fills.push({ring:x.clim.e50.poly.map(ll), color:CLIM, opacity:.3});
   }
   return sc;
 }
@@ -1095,7 +1189,27 @@ function draw(r, noFit){
     else L.polyline(g.line, {pane:"twLandZ", color:VI, weight:6, opacity:1, lineCap:"round", interactive:false}).addTo(layer);
     (g.poly || g.line).forEach(function(ll){ bb.extend(ll); });
   }
+  if(r.clim && !r.clim.err) drawClim(r.clim, bb);
   if(!noFit){ map.invalidateSize(); map.fitBounds(bb, {padding:[30,30], maxZoom:10}); }
+}
+/* Gli anni precedenti: un punto per volo, le ellissi del 50 e del 90 % */
+function drawClim(c, bb){
+  const L = window.L;
+  [[c.e90, .08, "6 6"], [c.e50, .2, null]].forEach(function(q){
+    new (smoothPolygon())(q[0].poly, {pane:"twLandZ", color:CLIM, weight:2, opacity:.95, dashArray:q[2],
+      fillColor:CLIM, fillOpacity:q[1], smoothFactor:0, interactive:false}).addTo(layer);
+    q[0].poly.forEach(function(ll){ bb.extend(ll); });
+  });
+  c.voli.forEach(function(v){
+    L.circleMarker([v.end.lat, v.end.lon], {pane:"twLandZ", radius:3.5, color:"#02060f", weight:1, fillColor:CLIM, fillOpacity:.95,
+      bubblingMouseEvents:false}).bindTooltip(fmtDayY(v.iso) + " · " + num(v.drift, 0) + " km").addTo(layer);
+    bb.extend([v.end.lat, v.end.lon]);
+  });
+}
+/* «12 gen 2023»: il giorno di un volo degli anni precedenti */
+function fmtDayY(iso){
+  return new Intl.DateTimeFormat(lang(), {timeZone:"UTC", day:"numeric", month:"short", year:"numeric"})
+    .format(new Date(iso + "T12:00:00Z"));
 }
 
 /* ---------- Area di atterraggio ----------
@@ -1165,7 +1279,7 @@ function loadCurva(){
   if(curva) return curva;
   curva = fetch(CURVA, {cache:"no-cache"}).then(function(r){ return r.ok ? r.json() : null; })
     .then(function(d){ return d && d.classi ? d : null; }, function(){ return null; })
-    .then(function(d){ if(!d) curva = null; return d; });       /* un fallimento non si ricorda */
+    .then(function(d){ if(!d) curva = null; else curvaDati = d; return d; });       /* un fallimento non si ricorda */
   return curva;
 }
 function fcRadius(d, r, iso){
@@ -1363,7 +1477,9 @@ function show(x, noFit){
   else {
     renderCard(x); statusDone([x]); if(map) draw(x, noFit || !!(view && view.isOn()));
     if(x && x.ok) fcWarn(x);
+    climWarn(x && x.ok ? x : null);
     if(elLegend && x && x.spread) elLegend.textContent = legendLand(x.spread);
+    if(elLegend && x && x.clim && !x.clim.err) elLegend.textContent += " " + t("twLegClim");
   }
   if(c3()) c3().render(scene3d(x), !noFit);
 }
@@ -1378,11 +1494,12 @@ function renderCard(r, dest){
   const card = el("div", "tw-card");
   card.appendChild(el("h4", null, r.from.name));
   if(!r.ok){
-    card.appendChild(el("p", "tw-err", t("twErr").replace("{msg}", r.err)));
+    card.appendChild(el("p", "tw-err", t(r.climOnly ? "twClimErr" : "twErr").replace("{msg}", r.err)));
     dest.appendChild(card); return;
   }
   if(r.stato) card.appendChild(el("span", "tw-badge " + r.stato,
     t({ok:kOk(), escl:"twEscl", fuori:"twFuori"}[r.stato])));
+  if(r.climOnly){ renderClimCard(r, card); dest.appendChild(card); return; }
   const dl = el("dl");
   [[t("twStart"),     t("twGround").replace("{m}", num(r.ground, 0))],
    [t("twLand"),      coordLabel(r.end.lat, r.end.lon)],
@@ -1404,6 +1521,10 @@ function renderCard(r, dest){
       prima del riferimento): si dice, invece di tacere */
    .concat(r.fc && !r.fc.zero && !r.fc.na ? [[t("twFcRow"), "R " + (r.fc.km >= 0.5 ? "= " + num(r.fc.km, 0) : "< 1") + " km"],
      [t("twFcTime"), fcTempo(r.fc.age)]] : [])
+   /* con la statistica accanto alla previsione: l'ellisse del 90 % e quanto
+      il suo centro dista dall'atterraggio previsto */
+   .concat(r.clim && !r.clim.err ? [[t("twClimE90"), ellTxt(r.clim.e90)],
+     [t("twClimDist"), t("twClimDistV").replace("{d}", num(distKm(r.end.lat, r.end.lon, r.clim.centro[0], r.clim.centro[1]), 0))]] : [])
    .forEach(function(row){ dl.appendChild(el("dt", null, row[0])); dl.appendChild(el("dd", null, row[1])); });
   card.appendChild(dl);
   if(r.atmo) card.appendChild(el("p", "tw-hint tw-card-note",
@@ -1414,11 +1535,46 @@ function renderCard(r, dest){
   card.appendChild(a);
   dest.appendChild(card);
 }
+function ellTxt(e){ return num(e.a, 0) + " × " + num(e.b, 0) + " km"; }
+function mediana(v){
+  const a = v.slice().sort(function(x, y){ return x - y; }), n = a.length;
+  return n % 2 ? a[(n - 1)/2] : (a[n/2 - 1] + a[n/2])/2;
+}
+/* Rotta media: media dei versori, non dei gradi (350° e 10° fanno 0°, non 180°) */
+function rottaMedia(v){
+  let x = 0, y = 0;
+  v.forEach(function(b){ x += Math.sin(b*RAD); y += Math.cos(b*RAD); });
+  return (Math.atan2(x, y)/RAD + 360) % 360;
+}
+/* La tessera oltre la previsione: la statistica, poi il volo tipico */
+function renderClimCard(r, card){
+  const c = r.clim, V = c.voli;
+  const dl = el("dl");
+  [[t("twClimN"),    t("twClimNV").replace("{n}", c.n).replace("{a}", c.anni[0]).replace("{b}", c.anni[1])],
+   [t("twLandMid"),  coordLabel(c.centro[0], c.centro[1])],
+   [t("twClimE50"),  ellTxt(c.e50)],
+   [t("twClimE90"),  ellTxt(c.e90)],
+   [t("twDriftMed"), num(mediana(V.map(function(v){ return v.drift; })), 0) + " km"],
+   [t("twBear"),     num(rottaMedia(V.map(function(v){ return v.bear; })), 0) + "°"],
+   [t("twDur"),      rng(V.map(function(v){ return v.dur; }), 0, " min")],
+   [t("twBurstC"),   rng(V.map(function(v){ return v.burst.alt/1000; }), 1, " km")],
+   [t("twClimTip"),  fmtDayY(c.tipico.iso)]
+  ].forEach(function(row){ dl.appendChild(el("dt", null, row[0])); dl.appendChild(el("dd", null, row[1])); });
+  card.appendChild(dl);
+  card.appendChild(el("p", "tw-hint tw-card-note", t("twCardClim")));
+  const a = el("a", null, t("twMapsMid") + " →");
+  a.href = "https://www.google.com/maps/search/?api=1&query=" + c.centro[0].toFixed(5) + "," + c.centro[1].toFixed(5);
+  a.target = "_blank"; a.rel = "noopener";
+  card.appendChild(a);
+}
 function setStatus(txt, isErr){
   elStatus.textContent = txt || "";
   elStatus.classList.toggle("err", !!isErr);
 }
 function statusDone(results){
+  const c = results.length === 1 && results[0] && results[0].climOnly ? results[0].clim : null;
+  if(c){ setStatus(t("twClimDone").replace("{a}", c.anni[0]).replace("{b}", c.anni[1]).replace("{n}", c.n)); return; }
+  if(results.length === 1 && results[0] && results[0].climOnly){ setStatus(""); return; }
   const ok = results.filter(function(r){ return r && r.ok && r.run; });
   setStatus(ok.length ? t("twDone").replace("{run}", fmtTime(ok[0].run, true, ok[0].tz)) : "");
 }
@@ -1478,8 +1634,11 @@ form.addEventListener("submit", function(e){
   if(!elDate.value || !elTime.value) return;
   const LL = launchList();
   if(LL.err){ setStatus(t(LL.err).replace("{n}", LL.n).replace("{m}", MAX_VOLI), true); return; }
+  const far = oltre(elDate.value, elTime.value);
+  if(far && LL.list.length > 1){ setStatus(t("twFarMulti"), true); return; }
   if(LL.list.length > 1){ runBand(launch, LL.list); return; }
   const pl = launch, iso = elDate.value, hhmm = elTime.value;
+  if(far){ runFar(pl, iso, hhmm); return; }
   setStatus(t("twLoading"));
   Promise.all([ensureMap(), loadAtmo(pl).then(function(){
     const p = flightParams(iso, hhmm), when = launchAt(iso, hhmm, pl);     /* il fuso del luogo arriva con l'atmosfera */
@@ -1500,10 +1659,12 @@ form.addEventListener("submit", function(e){
     const runs = [];
     for(let m = 0; m < (specs.length ? 1 << specs.length : 0); m++)
       runs.push(Object.assign.apply(null, [{}, p].concat(specs.map(function(x, i){ return (m >> i) & 1 ? x.hi : x.lo; }))));
-    const fcOn = !!(elFcOn && elFcOn.checked);
-    return Promise.all([predict(pl, when, p), fcOn ? loadCurva() : null].concat(runs.map(soft))).then(function(rr){
+    const fcOn = !!(elFcOn && elFcOn.checked), climOn = !!(elClimOn && elClimOn.checked);
+    const climP = climOn ? runClim(pl, iso, hhmm, p).catch(function(e){ return {err:e.message}; }) : null;
+    return Promise.all([predict(pl, when, p), fcOn ? loadCurva() : null, climP].concat(runs.map(soft))).then(function(rr){
       const r = rr[0]; r.atmo = p.atmo;
-      const cs = rr.slice(2);
+      if(rr[2]) r.clim = rr[2];
+      const cs = rr.slice(3);
       if(specs.length && cs.every(function(c){ return c && c.ok; })) r.spread = spreadGeom(r, specs, cs);
       if(fcOn){
         r.fc = fcRadius(rr[1], r, iso);
@@ -1519,6 +1680,17 @@ form.addEventListener("submit", function(e){
     }, function(){ setStatus(t("twErr").replace("{msg}", "Leaflet"), true); });
 });
 
+/* Oltre la previsione: solo la statistica degli anni precedenti */
+function runFar(pl, iso, hhmm){
+  setStatus(t("twClimProg").replace("{i}", 0).replace("{n}", 5));
+  Promise.all([ensureMap(), loadAtmo(pl).then(function(){
+    const p = flightParams(iso, hhmm);                  /* il fuso del luogo arriva con l'atmosfera */
+    if(!p) throw new Error(t("twBad"));
+    return runClim(pl, iso, hhmm, p).then(function(c){ return climResult(pl, c); });
+  }).catch(function(e){ return {ok:false, from:pl, err:e.message, climOnly:true}; })])
+    .then(function(res){ last = res[1]; show(last); },
+          function(){ setStatus(t("twErr").replace("{msg}", "Leaflet"), true); });
+}
 function runBand(pl, list){
   const out = [];
   let i = 0;
@@ -1614,7 +1786,7 @@ elWeekBtn.addEventListener("click", function(){
 const MAX_TILES = 300, OUT_W = 3200;
 const LIGHT = {track:"#0B6FA4", band:"#0B6FA4", land:"#E08E0B", asc:"#6C4FD1",
                excl:"#C0392B", ink:"#0E1620", muted:"#4A5B6C", paper:"#FFFFFF",
-               cloud:"#41505E"};   /* nuvole: ardesia, vedi tinta() */
+               cloud:"#41505E", clim:"#2E9E4F"};   /* nuvole: ardesia, vedi tinta() */
 function loadTile(url){
   return new Promise(function(ok){
     const im = new Image();
@@ -1773,6 +1945,13 @@ function exportPng(){
                     g.globalAlpha = .85; g.lineWidth = 3*u; g.strokeStyle = LIGHT.asc; g.stroke(); g.globalAlpha = 1; }
         else { path(s.line); g.lineWidth = 6*u; g.strokeStyle = LIGHT.asc; g.globalAlpha = .85; g.stroke(); g.globalAlpha = 1; }
       }
+      if(r.clim && !r.clim.err){
+        [[r.clim.e90, .1], [r.clim.e50, .22]].forEach(function(q){
+          path(q[0].poly, true); g.globalAlpha = q[1]; g.fillStyle = LIGHT.clim; g.fill();
+          g.globalAlpha = .9; g.lineWidth = 2*u; g.strokeStyle = LIGHT.clim; g.stroke(); g.globalAlpha = 1;
+        });
+        r.clim.voli.forEach(function(v){ dot(v.end.lat, v.end.lon, 3.5, LIGHT.clim, "#FFFFFF", 1); });
+      }
       dot(r.burst.lat, r.burst.lon, 5, "#FFFFFF", LIGHT.track, 2);
       dot(r.end.lat, r.end.lon, 8, LIGHT.land, LIGHT.ink, 2);
     }
@@ -1801,6 +1980,8 @@ function exportPng(){
     g.fillStyle = LIGHT.ink; g.textBaseline = "alphabetic"; g.font = "600 " + 17*u + "px 'Space Grotesk', Inter, system-ui, sans-serif";
     let title = "COMETA · " + (launch ? launch.name : "");
     if(x && x.band) title += " · " + t("twNFlights").toLowerCase() + " " + x.list.filter(function(r){ return r.ok; }).length;
+    else if(x && x.ok && x.climOnly) title += " · " + fmtDay(elDate.value) + " · " +
+      t("twClimTitle").replace("{a}", x.clim.anni[0]).replace("{b}", x.clim.anni[1]);
     else if(x && x.ok) title += " · " + fmtTime(x.pts[0].t, true, x.tz) + (x.run ? " · GFS " + fmtTime(x.run, true, x.tz) : "");
     g.fillText(title, 18*u, H + 30*u);
     g.fillStyle = LIGHT.muted; g.font = 12.5*u + "px Inter, system-ui, sans-serif";
@@ -1808,8 +1989,10 @@ function exportPng(){
     g.font = 11*u + "px Inter, system-ui, sans-serif"; g.fillStyle = "#7A8A99";
     const cred = [sat ? "Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, GIS User Community" : "© OpenStreetMap contributors"];
     if(ovTiles) cred.push(ov.credit);
-    cred.push("Tawhiri (SondeHub)", "NOAA GFS");
-    if(ov) cred.push("Open-Meteo");
+    if(!(x && x.climOnly)) cred.push("Tawhiri (SondeHub)");
+    cred.push("NOAA GFS");
+    if(x && x.clim && !x.clim.err) cred.push("HWM14", "NRLMSIS 2.1");
+    if(ov || (x && x.clim)) cred.push("Open-Meteo");
     cred.push("cometa.scuolaitaliana.edu.uy");
     g.fillText(cred.join(" · "), 18*u, H + FOOT - 14*u);
     /* specchietto del meteo, in alto a destra: le stesse celle che si
@@ -1824,7 +2007,7 @@ function exportPng(){
       try {
         cv.toBlob(function(blob){
           if(!blob){ setStatus(t("twPngErr"), true); return; }
-          const a = document.createElement("a"), day = x && x.ok ? isoDay(x.pts[0].t, x.tz) : elDate.value;
+          const a = document.createElement("a"), day = x && x.ok && !x.climOnly ? isoDay(x.pts[0].t, x.tz) : elDate.value;
           a.download = "cometa-traiettoria-" + (launch ? launch.name : "mappa").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + day + ".png";
           a.href = URL.createObjectURL(blob);
           document.body.appendChild(a); a.click(); a.remove();
@@ -1844,6 +2027,7 @@ function relabel(){
   renderBalloon();
   if(view) view.relabel();
   updateMulti();
+  updateFar();
   if(last) show(last, true);
   renderWeek();
 }

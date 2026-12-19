@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@200;300;400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/cometa.css?v=261">
+<link rel="stylesheet" href="assets/cometa.css?v=262">
 </head>
 <body>
 <div class="sim-bar" style="position:sticky;top:0;z-index:90;background:#3a1600;border-bottom:1px solid rgba(255,184,77,.5);padding:11px 20px;font-family:var(--mono);font-size:12.5px;color:#FFB84D;display:flex;gap:16px;flex-wrap:wrap;align-items:center">
@@ -710,6 +710,8 @@
               <button type="button" class="tw-link" id="twGeo" data-i18n="twGeo">Usa la mia posizione</button></p>
             <label class="tw-f"><span data-i18n="twDate">Giorno</span><input type="date" id="twDate" required></label>
             <label class="tw-f"><span id="twTimeL">Ora di lancio (ora locale, UTC−3)</span><input type="time" id="twTime" value="11:00" step="900" required></label>
+            <!-- Compare se la data e' oltre la previsione GFS (vedi updateFar in assets/traiettoria.js) -->
+            <p class="tw-hint tw-wide" id="twFarHint" hidden></p>
           </div>
         </fieldset>
 
@@ -785,6 +787,11 @@
             <label class="tw-check"><input type="checkbox" id="twFcOn"><span data-i18n="twFcOn">Errore di previsione</span></label>
           </div>
           <p class="tw-hint" data-i18n="twFcHint">Terzo quartile. Affidabile in Uruguay, per voli con scoppio intorno ai 35–38 km.</p>
+          <!-- Statistica degli anni precedenti anche per le date dentro la previsione (assets/storico.js) -->
+          <div class="tw-man-f">
+            <label class="tw-check"><input type="checkbox" id="twClimOn"><span data-i18n="twClimOn">Statistica degli anni precedenti</span></label>
+          </div>
+          <p class="tw-hint" data-i18n="twClimHint"></p>
         </details>
 
         <div class="tw-calc" id="twCalc" aria-live="polite">
@@ -872,7 +879,7 @@
       </div>
 
       <div class="map-frame reveal d1">
-        <iframe id="mapFrame" src="mappe/uru2000_footprint.html?v=261"
+        <iframe id="mapFrame" src="mappe/uru2000_footprint.html?v=262"
                 title="Mappa interattiva dei 600 punti di atterraggio simulati con le ellissi di dispersione"
                 loading="lazy"></iframe>
       </div>
@@ -1406,17 +1413,17 @@
   };
 })();
 </script>
-<script src="assets/i18n.js?v=261"></script>
-<script src="assets/volo.js?v=261"></script>
-<script src="assets/sonda.js?v=261"></script>
-<script src="assets/catena.js?v=261"></script>
-<script src="lora/formato/fasi.js?v=261"></script>
-<script src="assets/lora.js?v=261"></script>
-<script src="assets/profilo.js?v=261"></script>
-<script src="assets/nuvole.js?v=261"></script>
-<script src="assets/spot.js?v=261"></script>
-<script src="assets/app.js?v=261"></script>
-<script src="assets/msis.js?v=261"></script>
-<script src="assets/traiettoria.js?v=261"></script>
+<script src="assets/i18n.js?v=262"></script>
+<script src="assets/volo.js?v=262"></script>
+<script src="assets/sonda.js?v=262"></script>
+<script src="assets/catena.js?v=262"></script>
+<script src="lora/formato/fasi.js?v=262"></script>
+<script src="assets/lora.js?v=262"></script>
+<script src="assets/profilo.js?v=262"></script>
+<script src="assets/nuvole.js?v=262"></script>
+<script src="assets/spot.js?v=262"></script>
+<script src="assets/app.js?v=262"></script>
+<script src="assets/msis.js?v=262"></script>
+<script src="assets/traiettoria.js?v=262"></script>
 </body>
 </html>

@@ -87,18 +87,19 @@ Norme e autorizzazioni · Domande · Chi siamo.
 ### Dopo ogni modifica: il numero di versione
 
 In `index.html` i file di `assets/`, e la mappa, sono richiamati con un numero in
-coda — oggi `?v=261`:
+coda — oggi `?v=262`:
 
 ```html
-<link rel="stylesheet" href="assets/cometa.css?v=261">
-<script src="assets/i18n.js?v=261"></script>
+<link rel="stylesheet" href="assets/cometa.css?v=262">
+<script src="assets/i18n.js?v=262"></script>
 ```
 
 Lo stesso numero compare anche in punti meno visibili, che vanno alzati
 insieme: il caricamento di `assets/mapkit.js` dentro `assets/traiettoria.js`
 e dentro `assets/spot.js`, quello di `assets/map3d.js` dentro
-`assets/traiettoria.js` (li caricano loro, non `index.html`), e la pagina di
-prova `simulazione-diretta.html`.
+`assets/traiettoria.js` (li caricano loro, non `index.html`), quelli di
+`assets/hwm.js` e `assets/storico.js` nella costante `STORICO_JS` di
+`assets/traiettoria.js`, e la pagina di prova `simulazione-diretta.html`.
 
 Serve a costringere il browser a riscaricarli. **Chi modifica un file in
 `assets/` deve alzare quel numero di uno**, altrimenti i visitatori che hanno
@@ -560,6 +561,51 @@ almeno l'RMS di e(τ), che lo script stampa accanto a mediana e quartili.
 Non è un limite per il singolo volo, né per mediane e quartili. e(0) è
 zero per costruzione. Se si cambiano i parametri del volo nello script,
 le righe vecchie non sono più confrontabili: meglio un CSV nuovo.
+
+#### Date oltre la previsione: gli anni precedenti
+
+Il GFS arriva a 192 h dalla sua corsa: per un lancio più lontano (contando
+anche il ritardo con cui la corsa entra in Tawhiri, `ritardo_gfs_h` nella
+curva di convergenza) Tawhiri non può rispondere. Il calendario arriva allora
+fino a un anno avanti, sotto il campo dell'ora compare un avviso, e lo stesso
+pulsante Calcola fa la simulazione con gli anni precedenti, interamente nel
+browser (`assets/storico.js`, caricato solo quando serve):
+
+- per ciascuno degli ultimi cinque anni in cui quei giorni sono già passati
+  (per una data di febbraio, a dicembre, anche l'anno in corso) e per ogni
+  giorno da una settimana prima a una settimana dopo la data scelta, alla
+  stessa ora locale, si scaricano da Open-Meteo (Historical Forecast API,
+  modello `gfs_seamless`: il GFS, come Tawhiri) vento, temperatura e
+  geopotenziale su 17 livelli di pressione, fino a 10 hPa (circa 31 km):
+  75 voli. Il GFS nell'archivio c'è dalla primavera del 2021 (verificato il
+  19/12/2026: 15 gennaio 2021 vuoto, 15 aprile completo); ECMWF IFS non ha
+  i livelli alti. Un anno senza dati si salta, e la pagina dichiara gli anni
+  davvero usati;
+- la quota di scoppio di ogni volo si calcola con l'atmosfera di quel giorno,
+  come per le date vicine (sopra l'ultimo livello: NRLMSIS 2.1);
+- il volo si integra a passi di 10 s: salita con il profilo del luogo,
+  discesa con quello del punto di scoppio medio dell'anno, se dista più di
+  8 km (due colonne, come in `calcolo/cometa_venti.py`);
+- sopra l'ultimo livello di pressione il vento viene da HWM14 (Horizontal
+  Wind Model, Drob et al. 2015, *Earth and Space Science* 2, 301–319),
+  raccordato al vento osservato: u(z) = u_oss(top) + u_hwm(z) − u_hwm(top).
+
+Il risultato è la nuvola degli atterraggi, le ellissi del 50 e del 90 %
+(dalla covarianza, k = √(−2 ln(1−p))) e il «volo tipico», quello atterrato
+più vicino al centro, che si disegna come una traiettoria normale. Il
+controllo «Statistica degli anni precedenti» nelle impostazioni avanzate
+aggiunge la stessa nuvola anche alle date dentro la previsione, in verde.
+
+HWM14 è in Fortran e non gira nel browser: `calcolo/genera_hwm.py` lo
+compila con gfortran e ne ricava `assets/hwm.js`, una tabella media
+mensile (16–60 km ogni 2 km, latitudine ogni 10°, longitudine ogni 30°,
+media su quattro ore locali, attività geomagnetica tranquilla) in m/s
+interi. Si rigenera solo se cambia la griglia:
+
+```
+git clone https://github.com/space-physics/hwm14
+python3 calcolo/genera_hwm.py --hwm hwm14
+```
 
 ### I livelli della mappa
 
