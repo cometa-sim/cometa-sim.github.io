@@ -48,7 +48,7 @@ const GIORNI_MAX = 8;
    statistica degli anni precedenti (assets/storico.js, caricato solo allora
    insieme ad assets/hwm.js). */
 const GIORNI_STORICO = 366;
-const STORICO_JS = ["assets/hwm.js?v=263", "assets/storico.js?v=263"];
+const STORICO_JS = ["assets/hwm.js?v=264", "assets/storico.js?v=264"];
 const CLIM = "#7CE38B";             /* gli atterraggi degli anni precedenti */
 let curvaDati = null;               /* la curva di convergenza, quando e' arrivata (loadCurva) */
 /* oggi e l'ultimo giorno della previsione (isoDay e addDays, piu' sotto,
@@ -989,13 +989,13 @@ function loadLeaflet(){
      parallelo con leaflet.js. */
   const mapkit = window.COMETA_MAPKIT ? Promise.resolve() : new Promise(function(ok, ko){
     const s = document.createElement("script");
-    s.src = "assets/mapkit.js?v=263";  // niente cache-bust qui finora: una correzione poteva restare invisibile a chi l'aveva gia' caricato
+    s.src = "assets/mapkit.js?v=264";  // niente cache-bust qui finora: una correzione poteva restare invisibile a chi l'aveva gia' caricato
     s.onload = ok; s.onerror = ko;
     document.head.appendChild(s);
   });
   const map3d = window.COMETA_MAP3D ? Promise.resolve() : new Promise(function(ok){
     const s = document.createElement("script");
-    s.src = "assets/map3d.js?v=263";
+    s.src = "assets/map3d.js?v=264";
     s.onload = ok; s.onerror = ok;       /* senza, resta il 2D e basta */
     document.head.appendChild(s);
   });
@@ -1581,6 +1581,12 @@ function mediana(v){
   const a = v.slice().sort(function(x, y){ return x - y; }), n = a.length;
   return n % 2 ? a[(n - 1)/2] : (a[n/2 - 1] + a[n/2])/2;
 }
+/* Il verdetto sugli anni (confronto in assets/storico.js) */
+function confTxt(c){
+  const p = c.p < .01 ? "< " + num(.01, 2) : c.p > .99 ? "> " + num(.99, 2) : "= " + num(c.p, 2);
+  if(c.p >= .05) return t("twClimConfSi").replace("{p}", p);
+  return (c.fuori ? t("twClimConfNoY").replace("{y}", c.fuori) : t("twClimConfNo")).replace("{p}", p);
+}
 /* La tessera oltre la previsione: la statistica, poi il volo tipico */
 function renderClimCard(r, card){
   const c = r.clim, V = c.voli, S = c.stat;
@@ -1593,7 +1599,9 @@ function renderClimCard(r, card){
    [t("twLandMid"),  coordLabel(c.centro[0], c.centro[1])],
    S.sigma !== null ? [t("twClimSig"), "± " + num(S.sigma, 0) + " km"] : null,
    S.maxC !== null ? [t("twClimYrs"), t("twClimYrsV").replace("{d}", num(S.maxC, 0))] : null,
-   S.fraz !== null ? [t("twClimFraz"), t("twClimFrazV").replace("{p}", num(100*S.fraz, 0))] : null,
+   S.fraz !== null ? [t("twClimFraz"), t("twClimFrazV").replace("{p}", num(100*S.fraz, 0)) +
+     (S.conf ? t("twClimFrazC").replace("{q}", num(100*S.conf.fattoAtteso, 0)) : "")] : null,
+   S.conf ? [t("twClimConf"), confTxt(S.conf)] : null,
    [t("twClimE50"),  ellTxt(c.e50)],
    [t("twClimE90"),  ellTxt(c.e90)],
    [t("twDrift90"),  num(S.driftMed, 0) + " · " + num(S.drift90, 0) + " km"],
