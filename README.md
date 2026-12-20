@@ -87,11 +87,11 @@ Norme e autorizzazioni · Domande · Chi siamo.
 ### Dopo ogni modifica: il numero di versione
 
 In `index.html` i file di `assets/`, e la mappa, sono richiamati con un numero in
-coda — oggi `?v=263`:
+coda — oggi `?v=264`:
 
 ```html
-<link rel="stylesheet" href="assets/cometa.css?v=263">
-<script src="assets/i18n.js?v=263"></script>
+<link rel="stylesheet" href="assets/cometa.css?v=264">
+<script src="assets/i18n.js?v=264"></script>
 ```
 
 Lo stesso numero compare anche in punti meno visibili, che vanno alzati
@@ -602,9 +602,24 @@ La scheda aggiunge alcune misure di quanto è solida la statistica
   per √(numero di anni). I 15 giorni di uno stesso anno non sono
   indipendenti, perché il tempo dura più giorni; gli anni sì;
 - la variabilità fra gli anni, SS_fra/SS_tot come nell'analisi della
-  varianza. Senza differenze vere fra gli anni e con giorni indipendenti
-  varrebbe circa (anni−1)/(voli−1), cioè 5 %; i giorni correlati la
-  alzano un po';
+  varianza, accanto a quella che darebbe il solo caso;
+- se gli anni sono confrontabili (`confronto`): un test F. L'ipotesi nulla
+  è che tutti gli anni vengano dallo stesso clima. I giorni di uno stesso
+  anno sono correlati, perché il tempo dura più giorni: ogni anno si tratta
+  come un processo AR(1). La correlazione ρ fra giorni consecutivi si
+  stima dagli scarti dalla media dell'anno, corretta per la distorsione
+  sulle serie brevi, ρ = (n ρ̂ + 1)/(n − 3); la varianza della media di
+  n giorni è σ² g/n con g = 1 + 2 Σ (1 − h/n) ρ^h. Il rapporto fra la
+  varianza osservata fra gli anni e quella attesa segue circa una F con
+  2(k−1) e 2 Σ (n/g − 1) gradi di libertà. Se p < 0,05 e un solo anno si
+  discosta (test sul suo centro, con la correzione di Bonferroni), la
+  scheda lo nomina. Verifica con 2000 serie di cinque anni simulati
+  (σ = 30 km, nessuna differenza vera fra gli anni): «non confrontabili»
+  nel 4 % dei casi con ρ = 0, 6 % con ρ = 0,5, 9 % con ρ = 0,7, 12 % con
+  ρ = 0,85, contro il 5 % nominale. Con ρ = 0,6, se un anno è spostato di
+  30 o 60 km, il test lo segnala nel 19 % o nel 53 % dei casi: 15 giorni
+  correlati valgono pochi giorni indipendenti, e spostamenti piccoli non
+  si distinguono dal caso;
 - la distanza mediana e il 90° percentile, la rotta media con la sua
   dispersione circolare √(−2 ln R);
 - per le partenze dall'Uruguay, quanti atterraggi restano nel paese (e

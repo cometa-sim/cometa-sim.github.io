@@ -236,9 +236,111 @@ function ellissi(voli, lat0){
      lo scarto quadratico dei centri annuali diviso per sqrt(anni).
    - La quota della varianza fra gli anni: SS_fra/SS_tot, come
      nell'analisi della varianza (fra 0 e 1).
+   - Se gli anni sono confrontabili (confronto()): la variabilita' fra
+     gli anni contro quella che darebbe il solo caso.
    - La distanza mediana e il 90° percentile; la rotta media e la sua
      dispersione circolare, sqrt(-2 ln R) con R la lunghezza del
      versore medio. */
+/* Coda della F di Fisher, P(F > f) con d1, d2 gradi di liberta':
+   la beta incompleta regolarizzata I_x(d2/2, d1/2), x = d2/(d2 + d1 f),
+   con la frazione continua di Lentz (Numerical Recipes, betacf) */
+function lnGamma(z){
+  const c = [76.18009172947146, -86.50532032941677, 24.01409824083091,
+             -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+  let x = z, y = z, t = x + 5.5, ser = 1.000000000190015;
+  t -= (x + 0.5)*Math.log(t);
+  for(let j = 0; j < 6; j++) ser += c[j]/++y;
+  return -t + Math.log(2.5066282746310005*ser/x);
+}
+function betacf(a, b, x){
+  const TINY = 1e-30;
+  let c = 1, d = 1 - (a + b)*x/(a + 1);
+  if(Math.abs(d) < TINY) d = TINY;
+  d = 1/d;
+  let h = d;
+  for(let m = 1; m <= 200; m++){
+    const m2 = 2*m;
+    let aa = m*(b - m)*x/((a + m2 - 1)*(a + m2));
+    d = 1 + aa*d; if(Math.abs(d) < TINY) d = TINY;
+    c = 1 + aa/c; if(Math.abs(c) < TINY) c = TINY;
+    d = 1/d; h *= d*c;
+    aa = -(a + m)*(a + b + m)*x/((a + m2)*(a + m2 + 1));
+    d = 1 + aa*d; if(Math.abs(d) < TINY) d = TINY;
+    c = 1 + aa/c; if(Math.abs(c) < TINY) c = TINY;
+    d = 1/d;
+    const del = d*c; h *= del;
+    if(Math.abs(del - 1) < 1e-10) break;
+  }
+  return h;
+}
+function betaReg(a, b, x){
+  if(x <= 0) return 0;
+  if(x >= 1) return 1;
+  const bt = Math.exp(lnGamma(a + b) - lnGamma(a) - lnGamma(b) + a*Math.log(x) + b*Math.log(1 - x));
+  return x < (a + 1)/(a + b + 2) ? bt*betacf(a, b, x)/a : 1 - bt*betacf(b, a, 1 - x)/b;
+}
+function codaF(f, d1, d2){
+  if(!(f > 0)) return 1;
+  return betaReg(d2/2, d1/2, d2/(d2 + d1*f));
+}
+/* Gli anni sono confrontabili? Ipotesi nulla: tutti gli anni vengono
+   dallo stesso clima e i loro centri differiscono solo per caso.
+   I giorni di uno stesso anno sono correlati (il tempo dura piu' giorni);
+   si tratta ogni anno come un processo AR(1) con correlazione rho fra
+   giorni consecutivi:
+   - rho si stima dagli scarti dalla media del proprio anno; su n giorni
+     la stima e' bassa di circa (1 + 3 rho)/n, e si corregge:
+     rho = (n rho_stimato + 1)/(n - 3);
+   - la media di n giorni ha varianza sigma2 g/n, con
+     g = 1 + 2 sum_{h<n} (1 - h/n) rho^h, e gli scarti dalla media di un
+     anno hanno somma dei quadrati attesa sigma2 (n - g): da qui sigma2;
+   - sotto l'ipotesi nulla E[SS_fra] = sigma2 sum_y g_y (1 - n_y/N), e
+     SS_fra/E[SS_fra] segue circa una F con 2(k-1) e 2 sum_y (n_y/g_y - 1)
+     gradi di liberta' (due componenti, k anni).
+   Se p < 0,05 si cerca l'anno che si discosta: d^2 / (sigma2 g/n (1 - n/N))
+   /2 segue circa una F(2, ·), con la correzione di Bonferroni sui k anni.
+   La verifica con anni simulati e' nel README. */
+function confronto(gruppi, ssFra){
+  const k = gruppi.length;
+  let N = 0, num = 0, den = 0, nMed = 0;
+  gruppi.forEach(function(g){
+    N += g.p.length;
+    g.p.forEach(function(q, i){
+      const a = [q[0] - g.c[0], q[1] - g.c[1]];
+      den += a[0]*a[0] + a[1]*a[1];
+      if(i + 1 < g.p.length && g.giorno[i + 1] - g.giorno[i] === 1){
+        const b = [g.p[i + 1][0] - g.c[0], g.p[i + 1][1] - g.c[1]];
+        num += a[0]*b[0] + a[1]*b[1];
+      }
+    });
+  });
+  if(k < 2 || N - k < 2 || !(den > 0)) return null;
+  nMed = N/k;
+  const rho = Math.max(0, Math.min(.9, (nMed*num/den + 1)/(nMed - 3)));
+  const gOf = function(n){
+    let g = 1, r = 1;
+    for(let h = 1; h < n; h++){ r *= rho; g += 2*(1 - h/n)*r; }
+    return g;
+  };
+  let sumNG = 0, sumG = 0, df2 = 0;
+  gruppi.forEach(function(g){
+    const n = g.p.length; g.g = gOf(n);
+    sumNG += n - g.g; sumG += g.g*(1 - n/N); df2 += 2*Math.max(0, n/g.g - 1);
+  });
+  if(!(sumNG > 0) || df2 < 1) return null;
+  const s2 = den/sumNG, atteso = s2*sumG, d1 = 2*(k - 1);
+  const p = codaF(ssFra/atteso, d1, df2);
+  let fuori = null;
+  if(p < .05){
+    let pMin = 1;
+    gruppi.forEach(function(g){
+      const n = g.p.length, d2 = g.c[0]*g.c[0] + g.c[1]*g.c[1];
+      const pg = Math.min(1, k*codaF(d2/(s2*g.g/n*(1 - n/N))/2, 2, df2));
+      if(pg < .05 && pg < pMin){ pMin = pg; fuori = g.y; }
+    });
+  }
+  return {p:p, rho:rho, fattoAtteso:atteso/(atteso + den), fuori:fuori};
+}
 function percentile(v, p){
   const a = v.slice().sort(function(x, y){ return x - y; }), f = (a.length - 1)*p, i = Math.floor(f);
   return i + 1 < a.length ? a[i] + (f - i)*(a[i + 1] - a[i]) : a[i];
@@ -261,6 +363,13 @@ function statistiche(voli, mLat, mLon){
     ssFra += c.n*(x*x + y*y);
   });
   const k = anni.length;
+  /* per il confronto: le posizioni (km dal centro) e i giorni di ogni anno */
+  const gruppi = anni.map(function(c){
+    const g = per[c.y].slice().sort(function(a, b){ return a.iso < b.iso ? -1 : 1; });
+    return {y:c.y, c:[(c.lon - mLon)*kx, (c.lat - mLat)*ky], p:g.map(xy),
+            giorno:g.map(function(r){ return Math.round(Date.parse(r.iso + "T12:00:00Z")/864e5); })};
+  });
+  const conf = confronto(gruppi, ssFra);
   let sig = null;
   if(k > 1){
     const cx = anni.reduce(function(a, c){ return a + (c.lon - mLon)*kx; }, 0)/k;
@@ -275,7 +384,7 @@ function statistiche(voli, mLat, mLon){
   const R = Math.min(1, Math.hypot(sx, sy)/voli.length);
   const drift = voli.map(function(r){ return r.drift; });
   return {anni:anni, maxC:k > 1 ? Math.max.apply(null, anni.map(function(c){ return c.d; })) : null,
-          sigma:sig, fraz:k > 1 && ssTot > 0 ? ssFra/ssTot : null,
+          sigma:sig, fraz:k > 1 && ssTot > 0 ? ssFra/ssTot : null, conf:conf,
           driftMed:percentile(drift, .5), drift90:percentile(drift, .9),
           rotta:(Math.atan2(sx, sy)/RAD + 360) % 360, rottaSd:R > 0 ? Math.sqrt(-2*Math.log(R))/RAD : 180};
 }
@@ -363,5 +472,5 @@ function dayOfYear(iso){
   return Math.round((d - Date.UTC(d.getUTCFullYear(), 0, 1))/864e5) + 1;
 }
 
-window.COMETA_STORICO = {calcola:calcola, hwmUV:hwmUV, _statistiche:statistiche, ANNI:ANNI, MEZZA_FINESTRA:MEZZA_FINESTRA, _vento:vento, _vola:vola, _profilo:profilo};
+window.COMETA_STORICO = {calcola:calcola, hwmUV:hwmUV, _statistiche:statistiche, _codaF:codaF, ANNI:ANNI, MEZZA_FINESTRA:MEZZA_FINESTRA, _vento:vento, _vola:vola, _profilo:profilo};
 })();
