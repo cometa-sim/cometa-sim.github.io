@@ -51,8 +51,8 @@ it:{
   cUnit:"g",
   afterKicker:"Progetto COMETA",
   afterHead:"Da terra al bordo dello spazio.",
-  homeLede:"La Fase 1 del progetto COMETA consiste nell'inviare nella stratosfera una sonda portata da un pallone riempito di elio. La sonda riprenderà in video tutto il volo e raccoglierà dati atmosferici attraverso i sensori montati a bordo.",
-  sAlt:"Quota prevista", sTemp:"Temperatura minima", sTeams:"Gruppi di lavoro", sStudents:"Studenti coinvolti",
+  homeLede:"La Fase 1 del progetto COMETA ha portato nella stratosfera una sonda appesa a un pallone riempito di elio. La sonda ha ripreso in video il volo e ha raccolto dati atmosferici con i sensori montati a bordo: l'analisi è in corso.",
+  sAlt:"Quota raggiunta", sAltV:"35,7", sDur:"Durata del volo", sTeams:"Gruppi di lavoro", sStudents:"Studenti coinvolti",
 
   tzMission:"Obiettivi, profilo di volo e catena di volo.",
   tzProbe:"Modello tridimensionale esplorabile, con tutti i componenti.",
@@ -553,8 +553,8 @@ es:{
   cUnit:"d",
   afterKicker:"Proyecto COMETA",
   afterHead:"Desde tierra al borde del espacio.",
-  homeLede:"La Fase 1 del proyecto COMETA consiste en enviar a la estratósfera una sonda llevada por un globo lleno de helio. La sonda filmará todo el vuelo y recogerá datos atmosféricos mediante los sensores montados a bordo.",
-  sAlt:"Altura prevista", sTemp:"Temperatura mínima", sTeams:"Equipos de trabajo", sStudents:"Estudiantes involucrados",
+  homeLede:"La Fase 1 del proyecto COMETA llevó a la estratósfera una sonda colgada de un globo lleno de helio. La sonda filmó el vuelo y recogió datos atmosféricos con los sensores montados a bordo: el análisis está en curso.",
+  sAlt:"Altura alcanzada", sAltV:"35,7", sDur:"Duración del vuelo", sTeams:"Equipos de trabajo", sStudents:"Estudiantes involucrados",
 
   tzMission:"Objetivos, perfil de vuelo y cadena de vuelo.",
   tzProbe:"Modelo tridimensional explorable, con todos los componentes.",
@@ -1047,8 +1047,8 @@ en:{
   cUnit:"d",
   afterKicker:"Project COMETA",
   afterHead:"From the ground to the edge of space.",
-  homeLede:"Phase 1 of the COMETA project consists of sending a probe into the stratosphere, carried by a balloon filled with helium. The probe will film the whole flight and gather atmospheric data through the sensors on board.",
-  sAlt:"Target altitude", sTemp:"Minimum temperature", sTeams:"Working teams", sStudents:"Students involved",
+  homeLede:"Phase 1 of the COMETA project took a probe into the stratosphere, hanging from a balloon filled with helium. The probe filmed the flight and gathered atmospheric data with the sensors on board: the analysis is under way.",
+  sAlt:"Altitude reached", sAltV:"35.7", sDur:"Flight time", sTeams:"Working teams", sStudents:"Students involved",
 
   tzMission:"Objectives, flight profile and flight chain.",
   tzProbe:"Explorable three-dimensional model with every component.",
