@@ -48,7 +48,7 @@ const GIORNI_MAX = 8;
    statistica degli anni precedenti (assets/storico.js, caricato solo allora
    insieme ad assets/hwm.js). */
 const GIORNI_STORICO = 366;
-const STORICO_JS = ["assets/hwm.js?v=268", "assets/storico.js?v=268"];
+const STORICO_JS = ["assets/hwm.js?v=269", "assets/storico.js?v=269"];
 const CLIM = "#7CE38B";             /* gli atterraggi degli anni precedenti */
 let curvaDati = null;               /* la curva di convergenza, quando e' arrivata (loadCurva) */
 /* oggi e l'ultimo giorno della previsione (isoDay e addDays, piu' sotto,
@@ -989,13 +989,13 @@ function loadLeaflet(){
      parallelo con leaflet.js. */
   const mapkit = window.COMETA_MAPKIT ? Promise.resolve() : new Promise(function(ok, ko){
     const s = document.createElement("script");
-    s.src = "assets/mapkit.js?v=268";  // niente cache-bust qui finora: una correzione poteva restare invisibile a chi l'aveva gia' caricato
+    s.src = "assets/mapkit.js?v=269";  // niente cache-bust qui finora: una correzione poteva restare invisibile a chi l'aveva gia' caricato
     s.onload = ok; s.onerror = ko;
     document.head.appendChild(s);
   });
   const map3d = window.COMETA_MAP3D ? Promise.resolve() : new Promise(function(ok){
     const s = document.createElement("script");
-    s.src = "assets/map3d.js?v=268";
+    s.src = "assets/map3d.js?v=269";
     s.onload = ok; s.onerror = ok;       /* senza, resta il 2D e basta */
     document.head.appendChild(s);
   });
