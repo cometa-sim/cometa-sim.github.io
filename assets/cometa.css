@@ -830,18 +830,12 @@ td.mercedes{color:var(--mercedes)}
 
 /* ---------- 6. Chiusura ---------- */
 
-.about-body{font-size:clamp(18px,2.4vw,26px);line-height:1.5;max-width:26ch;font-family:var(--disp);font-weight:500}
 .motto-big{font-family:var(--disp);font-style:italic;font-weight:300;font-size:clamp(28px,5.6vw,64px);letter-spacing:.01em;margin:14px 0;
   background:linear-gradient(100deg,#fff,var(--ice) 45%,rgba(95,227,255,.85));-webkit-background-clip:text;background-clip:text;color:transparent}
-/* I ringraziamenti sotto "#CarichiamoLaPalla, Insieme" (Chi siamo) */
-.about-grazie{font-size:clamp(16px,1.7vw,18.5px);line-height:1.7;max-width:64ch;color:var(--ink);margin:6px 0 0}
 /* Studentesse e studenti (Chi siamo): nome e classe, su piu' colonne, in ordine dall'alto in basso */
-.alunni-head{margin-top:64px}
-.alunni-head h2.head{margin-bottom:10px}
-.alunni-head .psub{color:var(--muted);font-size:clamp(16px,2vw,20px);margin:0;max-width:52ch}
-.alunni{list-style:none;margin:26px 0 0;padding:0;columns:250px 3;column-gap:34px}
+.alunni{list-style:none;margin:8px 0 0;padding:0;columns:250px 3;column-gap:34px}
 .alunni li{break-inside:avoid;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-soft)}
-.alunni .al-n{color:var(--ink);font-size:15.5px}
+.alunni .al-n{color:var(--ink);font-size:16px}
 .alunni .al-n b{font-weight:600}
 .alunni .al-c{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
 .contact-card{position:relative;border-radius:22px;padding:34px;background:linear-gradient(140deg,rgba(207,228,245,.07),rgba(95,227,255,.04));
@@ -893,7 +887,6 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 66px;background:rgba
 .foto-gruppo figcaption{margin-top:12px;font-family:var(--mono);font-size:11.5px;
   letter-spacing:.06em;color:var(--faint)}
 @media(max-width:700px){.foto-gruppo{margin-top:26px}}
-.foto-gruppo.foto-lancio{margin-top:56px}
 .crest-row .cr-txt{max-width:46ch}
 
 /* Firma del progetto: logo grande su fondo nero pieno */
