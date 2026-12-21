@@ -1305,3 +1305,5 @@ nav a.ig:hover svg{transform:translateY(-1px)}
 @media(prefers-reduced-motion:reduce){#altGpsRow.flash .alt-n{animation:none}}
 
 .q-tight p + p{margin-top:0}
+/* Le classi sotto il nome della scuola: "2°EMS CT" non si spezza, e le righe si bilanciano */
+.eb-classi{text-wrap:balance}

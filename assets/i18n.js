@@ -43,7 +43,7 @@ it:{
 
   /* — Inizio — */
   heroSchool:"Scuola Italiana di Montevideo",
-  heroClasses:"2EMS · IIIS · 3EMS · IVL · IVS",
+  heroClasses:"2°EMS CT · IIIS · 3°EMS CT · IVL · IVS",
   introSub:"Sonda Klo-01 · un pallone stratosferico a quasi 36 chilometri di quota.",
   launchBtn:"Simula il decollo", scrollCue:"Scorri per salire",
   countHead:"Lancio tra", cDays:"Giorni", cHours:"Ore", cMins:"Minuti", cSecs:"Secondi",
@@ -301,7 +301,7 @@ it:{
   groupCap:"Il gruppo di COMETA, settembre 2026.",
   group2Cap:"Il gruppo di COMETA dopo aver recuperato la sonda, 29 ottobre 2026.",
   group2Alt:"Selfie del gruppo di COMETA seduto sul prato dopo il recupero della sonda, con le magliette del progetto; al centro una studentessa tiene in braccio la sonda recuperata.",
-  aboutBody:"Siamo studentesse e studenti di 2EMS, IIIS, 3EMS, IVL e IVS della Scuola Italiana di Montevideo.",
+  aboutBody:"Siamo studentesse e studenti di 2°EMS CT, IIIS, 3°EMS CT, IVL e IVS della Scuola Italiana di Montevideo.",
   aboutInsieme:"Insieme",
   aboutGrazie:"Vogliamo ringraziare tutti quelli che ci sostengono e ci hanno sostenuto, a partire dalla nostra scuola, che ha finanziato il progetto, la direzione, che ci ha creduto, l'amministrazione, che ci ha aiutato nelle fasi di acquisto, la squadra della manutenzione, che ha risposto presente quando ci serviva una mano, gli altri insegnanti della scuola, che hanno accolto con entusiasmo la proposta, e tutti quelli che – e sono tanti, e solo per questo non li nominiamo tutti – in qualche modo ci hanno dato una mano, seguendoci e incoraggiandoci. Loro sanno che hanno tutta la nostra riconoscenza.",
   alunniHead:"Studentesse e studenti", alunniSub:"Le protagoniste e i protagonisti del progetto",
@@ -545,7 +545,7 @@ es:{
 
   heroSchool:"Scuola Italiana di Montevideo",
 
-  heroClasses:"2EMS · IIIS · 3EMS · IVL · IVS",
+  heroClasses:"2°EMS CT · IIIS · 3°EMS CT · IVL · IVS",
   introSub:"Sonda Klo-01 · un globo estratosférico a casi 36 kilómetros de altura.",
   launchBtn:"Simular el despegue", scrollCue:"Desplazate para subir",
   countHead:"Lanzamiento en", cDays:"Días", cHours:"Horas", cMins:"Minutos", cSecs:"Segundos",
@@ -796,7 +796,7 @@ es:{
   groupCap:"El grupo de COMETA, septiembre de 2026.",
   group2Cap:"El grupo de COMETA después de recuperar la sonda, 29 de octubre de 2026.",
   group2Alt:"Selfie del grupo de COMETA sentado en el pasto después de recuperar la sonda, con las camisetas del proyecto; en el centro una estudiante sostiene la sonda recuperada.",
-  aboutBody:"Somos estudiantes de 2EMS, IIIS, 3EMS, IVL y IVS de la Scuola Italiana di Montevideo.",
+  aboutBody:"Somos estudiantes de 2°EMS CT, IIIS, 3°EMS CT, IVL y IVS de la Scuola Italiana di Montevideo.",
   aboutInsieme:"Juntos",
   aboutGrazie:"Queremos agradecer a todos los que nos apoyan y nos apoyaron, empezando por nuestra escuela, que financió el proyecto, la dirección, que creyó en él, la administración, que nos ayudó en las compras, el equipo de mantenimiento, que dijo presente cuando necesitábamos una mano, los demás docentes de la escuela, que recibieron la propuesta con entusiasmo, y todos los que – y son muchos, y solo por eso no los nombramos a todos – de alguna manera nos dieron una mano, siguiéndonos y alentándonos. Ellos saben que tienen todo nuestro agradecimiento.",
   alunniHead:"Estudiantes", alunniSub:"Las y los protagonistas del proyecto",
@@ -1039,7 +1039,7 @@ en:{
 
   heroSchool:"Scuola Italiana di Montevideo",
 
-  heroClasses:"2EMS · IIIS · 3EMS · IVL · IVS",
+  heroClasses:"2°EMS CT · IIIS · 3°EMS CT · IVL · IVS",
   introSub:"Klo-01 probe · a stratospheric balloon nearly 36 kilometres up.",
   launchBtn:"Simulate the launch", scrollCue:"Scroll to ascend",
   countHead:"Launch in", cDays:"Days", cHours:"Hours", cMins:"Minutes", cSecs:"Seconds",
@@ -1290,7 +1290,7 @@ en:{
   groupCap:"The COMETA group, September 2026.",
   group2Cap:"The COMETA group after recovering the probe, 29 October 2026.",
   group2Alt:"Selfie of the COMETA group sitting on the grass after recovering the probe, wearing the project T-shirts; in the middle a student holds the recovered probe.",
-  aboutBody:"We are students of 2EMS, IIIS, 3EMS, IVL and IVS at the Scuola Italiana di Montevideo.",
+  aboutBody:"We are students of 2°EMS CT, IIIS, 3°EMS CT, IVL and IVS at the Scuola Italiana di Montevideo.",
   aboutInsieme:"Together",
   aboutGrazie:"We want to thank everyone who supports us and has supported us, starting with our school, which funded the project, the management, who believed in it, the administration, who helped us with the purchasing, the maintenance team, who were there whenever we needed a hand, the other teachers at the school, who welcomed the idea with enthusiasm, and everyone who – and there are many of them, which is the only reason we do not name them all – has helped us in some way, following and encouraging us. They know they have all our gratitude.",
   alunniHead:"Students", alunniSub:"The people at the heart of the project",

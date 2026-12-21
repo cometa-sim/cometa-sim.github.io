@@ -2,7 +2,7 @@
 
 Sito del **Progetto COMETA** — Scuola Italiana di Montevideo.
 Un pallone stratosferico a quasi 36 km di quota, progettato, costruito e
-programmato dagli studenti di 2EMS, IIIS, 3EMS, IVL e IVS.
+programmato dagli studenti di 2°EMS CT, IIIS, 3°EMS CT, IVL e IVS.
 
 🌐 https://cometa.scuolaitaliana.edu.uy
 
@@ -87,11 +87,11 @@ Norme e autorizzazioni · Domande · Chi siamo.
 ### Dopo ogni modifica: il numero di versione
 
 In `index.html` i file di `assets/`, e la mappa, sono richiamati con un numero in
-coda — oggi `?v=269`:
+coda — oggi `?v=270`:
 
 ```html
-<link rel="stylesheet" href="assets/cometa.css?v=269">
-<script src="assets/i18n.js?v=269"></script>
+<link rel="stylesheet" href="assets/cometa.css?v=270">
+<script src="assets/i18n.js?v=270"></script>
 ```
 
 Lo stesso numero compare anche in punti meno visibili, che vanno alzati
