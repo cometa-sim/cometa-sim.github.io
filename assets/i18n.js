@@ -300,6 +300,8 @@ it:{
   groupAlt:"Le studentesse e gli studenti del progetto COMETA insieme ai loro insegnanti, in gruppo nel giardino della scuola.",
   groupCap:"Il gruppo di COMETA, settembre 2026.",
   aboutBody:"Siamo studentesse e studenti di 2EMS, IIIS, 3EMS, IVL e IVS della Scuola Italiana di Montevideo.",
+  aboutInsieme:"Insieme",
+  aboutGrazie:"Vogliamo ringraziare tutti quelli che ci sostengono e ci hanno sostenuto, a partire dalla nostra scuola, che ha finanziato il progetto, la direzione, che ci ha creduto, l'amministrazione, che ci ha aiutato nelle fasi di acquisto, la squadra della manutenzione, che ha risposto presente quando ci serviva una mano, gli altri insegnanti della scuola, che hanno accolto con entusiasmo la proposta, e tutti quelli che – e sono tanti, e solo per questo non li nominiamo tutti – in qualche modo ci hanno dato una mano, seguendoci e incoraggiandoci. Loro sanno che hanno tutta la nostra riconoscenza.",
   contactHead:"Seguici", contactSub:"Per vedere i nostri contenuti e scoprire le novità sulla missione.", igCta:"Seguici su Instagram",
 
   /* — Pie di pagina e altimetro — */
@@ -790,6 +792,8 @@ es:{
   groupAlt:"Las y los estudiantes del proyecto COMETA junto a sus docentes, en grupo en el jardín de la escuela.",
   groupCap:"El grupo de COMETA, septiembre de 2026.",
   aboutBody:"Somos estudiantes de 2EMS, IIIS, 3EMS, IVL y IVS de la Scuola Italiana di Montevideo.",
+  aboutInsieme:"Juntos",
+  aboutGrazie:"Queremos agradecer a todos los que nos apoyan y nos apoyaron, empezando por nuestra escuela, que financió el proyecto, la dirección, que creyó en él, la administración, que nos ayudó en las compras, el equipo de mantenimiento, que dijo presente cuando necesitábamos una mano, los demás docentes de la escuela, que recibieron la propuesta con entusiasmo, y todos los que – y son muchos, y solo por eso no los nombramos a todos – de alguna manera nos dieron una mano, siguiéndonos y alentándonos. Ellos saben que tienen todo nuestro agradecimiento.",
   contactHead:"Seguinos", contactSub:"Para ver nuestros contenidos y descubrir las novedades de la misión.", igCta:"Seguinos en Instagram",
 
   /* — Código abierto — */
@@ -1279,6 +1283,8 @@ en:{
   groupAlt:"The students of the COMETA project together with their teachers, in a group in the school garden.",
   groupCap:"The COMETA group, September 2026.",
   aboutBody:"We are students of 2EMS, IIIS, 3EMS, IVL and IVS at the Scuola Italiana di Montevideo.",
+  aboutInsieme:"Together",
+  aboutGrazie:"We want to thank everyone who supports us and has supported us, starting with our school, which funded the project, the management, who believed in it, the administration, who helped us with the purchasing, the maintenance team, who were there whenever we needed a hand, the other teachers at the school, who welcomed the idea with enthusiasm, and everyone who – and there are many of them, which is the only reason we do not name them all – has helped us in some way, following and encouraging us. They know they have all our gratitude.",
   contactHead:"Follow us", contactSub:"To see what we are making and follow the mission news.", igCta:"Follow on Instagram",
 
   /* — Open source — */
